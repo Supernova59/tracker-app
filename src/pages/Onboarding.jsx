@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ImportButton from '../components/ImportButton'
 import { toDateKey } from '../lib/dates'
-import { computeGoals } from '../lib/nutrition'
+import { computeGoals, isUnderweight } from '../lib/nutrition'
 import { useStore } from '../store'
 import { useT } from '../useT'
 
@@ -71,6 +71,9 @@ const Onboarding = () => {
             {GOALS.map((g) => <option key={g} value={g}>{t(`goal_${g}`)}</option>)}
           </select>
         </label>
+        {form.goal === 'lose' && isUnderweight({ weight: Number(form.weight), height: Number(form.height) }) && (
+          <p className="text-sm text-amber-700 dark:text-amber-400">{t('underweight')}</p>
+        )}
         <button type="submit" className="btn-success w-full">{t('computeGoals')}</button>
       </form>
       {!onboarded && <ImportButton label={t('haveBackup')} className="btn-soft" confirm={false} />}

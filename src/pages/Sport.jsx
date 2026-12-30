@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExerciseGuide from '../components/ExerciseGuide'
 import ExerciseInput from '../components/ExerciseInput'
+import NextTarget from '../components/NextTarget'
 import { exercisesDB, ROUTINES } from '../data/exercises'
 import { toDateKey } from '../lib/dates'
 import { newId } from '../lib/nutrition'
-import { canonicalName, cleanExercises, cloneExercises, emptySet, findExercise, GROUPS, isPristine, isTimed, knownNames, lastSetsFor, newExercise } from '../lib/workout'
+import { canonicalName, cleanExercises, cloneExercises, emptySet, findExercise, GROUPS, isPristine, isTimed, knownNames, lastSetsFor, newExercise, uncheckedCount } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
+
+const REST_CHOICES = [60, 90, 120, 180]
 
 const templates = Object.entries(ROUTINES).map(([name, ids]) => ({
   name,
@@ -16,7 +19,7 @@ const templates = Object.entries(ROUTINES).map(([name, ids]) => ({
 
 const Sport = () => {
   const { t, label } = useT()
-  const { sessions, routines, workoutDraft: draft, update, notify } = useStore()
+  const { sessions, routines, workoutDraft: draft, update, notify, rest, restSeconds, setRestSeconds, startRest, stopRest } = useStore()
   const [group, setGroup] = useState(null)
   const [routineName, setRoutineName] = useState(null)
   const [guide, setGuide] = useState(null)
@@ -34,6 +37,11 @@ const Sport = () => {
       ...e,
       sets: e.sets.map((set, i) => (i === index ? { ...set, [field]: Math.max(0, Number(value) || 0) } : set)),
     }))
+
+  const toggleDone = (id, index, done) => {
+    editExercise(id, (e) => ({ ...e, sets: e.sets.map((set, i) => (i === index ? { ...set, done } : set)) }))
+    if (done) startRest()
+  }
 
   const commitName = (id, raw) =>
     editExercise(id, (exercise) => {
@@ -73,6 +81,9 @@ const Sport = () => {
   const finish = async () => {
     const exercises = cleanExercises(draft)
     if (exercises.length === 0) return notify('sessionEmpty')
+    const unchecked = uncheckedCount(draft)
+    if (unchecked > 0 && !window.confirm(t('confirmUnchecked', { n: unchecked }))) return
+    stopRest()
     const session = { id: newId(), date: toDateKey(), muscleGroup: group ?? 'Mixte', exercises }
     if (await update((s) => ({ sessions: [session, ...s.sessions], workoutDraft: [] }))) notify('sessionSaved')
     setGroup(null)
@@ -130,6 +141,13 @@ const Sport = () => {
           </form>
         )}
 
+        <div className="mb-3 flex items-center gap-1.5">
+          <span className="muted mr-auto">{t('rest')}</span>
+          {REST_CHOICES.map((seconds) => (
+            <button key={seconds} type="button" onClick={() => setRestSeconds(seconds)} aria-pressed={seconds === restSeconds} className={`chip px-2.5 ${seconds === restSeconds ? 'chip-on' : ''}`}>{seconds < 120 ? `${seconds} s` : `${seconds / 60} min`}</button>
+          ))}
+        </div>
+
         {draft.length === 0 && <p className="muted py-6 text-center">{t('noExercises')}</p>}
         <div className="space-y-3">
           {draft.map((exercise) => {
@@ -146,22 +164,25 @@ const Sport = () => {
                 {findExercise(exercise.name) && (
                   <button type="button" onClick={() => setGuide(findExercise(exercise.name))} className="btn-accent mb-3 w-full py-2 text-xs">{t('showMove')}</button>
                 )}
+                <NextTarget exercise={exercise} sessions={sessions} onApply={(sets) => editExercise(exercise.id, (e) => ({ ...e, sets: sets.map((s) => ({ ...s })) }))} />
                 <div className="space-y-2">
+                  <div aria-hidden="true" className="muted -mb-1 flex gap-2 pr-[4.75rem] text-center font-semibold">
+                    <span className="w-4" />
+                    {fields.map((field) => <span key={field} className="flex-1">{t(unit[field])}</span>)}
+                  </div>
                   {exercise.sets.map((set, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <span className="muted w-4 font-bold">{index + 1}</span>
                       {fields.map((field) => (
-                        <label key={field} className="flex min-w-0 flex-1 items-center gap-1.5">
-                          <input type="number" inputMode="decimal" step="any" min="0" placeholder="0" value={set[field] || ''} onChange={(e) => editSet(exercise.id, index, field, e.target.value)} className="input px-2 py-2 text-center" />
-                          <span className="muted">{t(unit[field])}</span>
-                        </label>
+                        <input key={field} aria-label={`${t(unit[field])} ${index + 1}`} type="number" inputMode="decimal" step="any" min="0" placeholder="0" value={set[field] || ''} onChange={(e) => editSet(exercise.id, index, field, e.target.value)} className="input flex-1 px-1 py-2 text-center" />
                       ))}
-                      <button type="button" disabled={exercise.sets.length === 1} onClick={() => editExercise(exercise.id, (e) => ({ ...e, sets: e.sets.filter((_, i) => i !== index) }))} aria-label={`${t('removeSet')} ${index + 1}`} className="px-2 py-2 text-gray-400">−</button>
+                      <button type="button" onClick={() => toggleDone(exercise.id, index, !set.done)} disabled={!fields.some((field) => set[field])} aria-pressed={Boolean(set.done)} aria-label={`${t('setDone')} ${index + 1}`} className={`h-10 w-10 shrink-0 rounded-xl font-bold ${set.done ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-400 dark:bg-slate-800'}`}>✓</button>
+                      <button type="button" disabled={exercise.sets.length === 1} onClick={() => editExercise(exercise.id, (e) => ({ ...e, sets: e.sets.filter((_, i) => i !== index) }))} aria-label={`${t('removeSet')} ${index + 1}`} className="w-5 shrink-0 py-2 text-gray-400">−</button>
                     </div>
                   ))}
                 </div>
                 {/* Une nouvelle série reprend la précédente : souvent la même charge. */}
-                <button type="button" onClick={() => editExercise(exercise.id, (e) => ({ ...e, sets: [...e.sets, { ...(e.sets.at(-1) ?? emptySet()) }] }))} className="btn-soft mt-3 w-full py-2 text-xs">{t('addSet')}</button>
+                <button type="button" onClick={() => editExercise(exercise.id, (e) => ({ ...e, sets: [...e.sets, { ...(e.sets.at(-1) ?? emptySet()), done: false }] }))} className="btn-soft mt-3 w-full py-2 text-xs">{t('addSet')}</button>
               </div>
             )
           })}
@@ -171,6 +192,8 @@ const Sport = () => {
           {draft.length > 0 && <button type="button" onClick={finish} className="btn-success">{t('finishSession')}</button>}
         </div>
       </section>
+      {/* Place pour le minuteur, qui cacherait le bouton de fin. */}
+      {rest && <div className="h-14" />}
       {guide && <ExerciseGuide exercise={guide} onClose={() => setGuide(null)} />}
     </main>
   )

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import WeekReport from '../components/WeekReport'
 import { formatDay, toDateKey } from '../lib/dates'
 import { performedExercises, progressFor } from '../lib/workout'
 import { useStore } from '../store'
@@ -60,6 +61,8 @@ const Evolution = () => {
   return (
     <main className="page">
       <h1 className="page-title">{t('navEvolution')}</h1>
+
+      <WeekReport />
 
       <section className="card">
         <h2 className="card-title">{t('bodyWeight')}</h2>

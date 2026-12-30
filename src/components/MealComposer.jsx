@@ -1,18 +1,20 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { dishesDB } from '../data/dishes'
 import { makeDishLine, makeMeal, mealMoment, newId, PORTIONS, sumLines } from '../lib/nutrition'
 import { useStore } from '../store'
 import { useT } from '../useT'
+import DishForm from './DishForm'
 import DishPicker from './DishPicker'
 import FoodPicker from './FoodPicker'
-
-const dishById = new Map(dishesDB.map((dish) => [dish.id, dish]))
 
 const MealComposer = ({ date }) => {
   const { t } = useT()
   const draft = useStore((s) => s.mealDraft)
   const update = useStore((s) => s.update)
   const notify = useStore((s) => s.notify)
+  const customDishes = useStore((s) => s.customDishes)
+  const dishById = useMemo(() => new Map([...dishesDB, ...customDishes].map((dish) => [dish.id, dish])), [customDishes])
+  const [adjusting, setAdjusting] = useState(null)
   const [mode, setMode] = useState('dish')
   const [name, setName] = useState('')
   const totals = sumLines(draft)
@@ -25,6 +27,17 @@ const MealComposer = ({ date }) => {
         l.uniqueId === line.uniqueId ? { ...makeDishLine(dishById.get(l.dishId), factor), uniqueId: l.uniqueId } : l,
       ),
     }))
+
+  // Garde la portion maison d'un plat, et l'utilise tout de suite dans le repas.
+  const saveOwnPortion = async (dish) => {
+    const lineId = adjusting.uniqueId
+    setAdjusting(null)
+    const saved = await update((s) => ({
+      customDishes: [...s.customDishes, dish],
+      mealDraft: s.mealDraft.map((l) => (l.uniqueId === lineId ? { ...makeDishLine(dish), uniqueId: lineId } : l)),
+    }))
+    if (saved) notify('dishSaved')
+  }
 
   const saveMeal = async () => {
     const mealName = name.trim() || t(`meal_${mealMoment(new Date().getHours())}`)
@@ -73,6 +86,9 @@ const MealComposer = ({ date }) => {
                     ))}
                   </div>
                 )}
+                {dishById.has(line.dishId) && !customDishes.some((d) => d.id === line.dishId) && (
+                  <button type="button" onClick={() => setAdjusting(line)} className="mt-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">{t('setMyPortion')}</button>
+                )}
               </li>
             ))}
           </ul>
@@ -90,6 +106,7 @@ const MealComposer = ({ date }) => {
           <button type="button" onClick={saveFavorite} className="btn-soft w-full">⭐ {t('saveFavorite')}</button>
         </div>
       )}
+      {adjusting && <DishForm base={dishById.get(adjusting.dishId)} onSave={saveOwnPortion} onClose={() => setAdjusting(null)} />}
     </section>
   )
 }

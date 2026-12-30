@@ -8,6 +8,7 @@ const DEFAULTS = {
   recipes: [],
   routines: [],
   customIngredients: [],
+  customDishes: [],
   weight: [],
   water: {},
   goals: DEFAULT_GOALS,
@@ -34,12 +35,15 @@ const writeSetting = (key, value) => {
 }
 
 const savedDark = readSetting('tracker_dark_mode')
+const savedRest = Number(readSetting('tracker_rest'))
 let toastTimer
 
 export const useStore = create((set, get) => ({
   ...DEFAULTS,
   status: 'loading',
   toast: null,
+  rest: null,
+  restSeconds: savedRest > 0 ? savedRest : 90,
   lang: readSetting('tracker_lang') === 'en' ? 'en' : 'fr',
   dark: savedDark === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : savedDark === 'true',
 
@@ -70,6 +74,15 @@ export const useStore = create((set, get) => ({
     clearTimeout(toastTimer)
     set({ toast: { key, params } })
     toastTimer = setTimeout(() => set({ toast: null }), 3000)
+  },
+
+  // Repos en cours : on garde l'heure de fin, juste même si l'écran s'est figé entre-temps.
+  startRest: () => set((s) => ({ rest: { endsAt: Date.now() + s.restSeconds * 1000 } })),
+  extendRest: (seconds) => set((s) => (s.rest ? { rest: { endsAt: s.rest.endsAt + seconds * 1000 } } : {})),
+  stopRest: () => set({ rest: null }),
+  setRestSeconds: (restSeconds) => {
+    writeSetting('tracker_rest', String(restSeconds))
+    set({ restSeconds })
   },
 
   setLang: (lang) => {

@@ -18,6 +18,7 @@ const FIELDS = {
   recipes: listOf(validRecipe),
   routines: listOf((r) => isObject(r) && typeof r.name === 'string' && isList(r.exercises) && r.exercises.every(validExercise)),
   customIngredients: listOf((i) => isObject(i) && typeof i.name === 'string' && Number.isFinite(i.calories)),
+  customDishes: listOf((d) => isObject(d) && typeof d.name === 'string' && Number.isFinite(d.calories) && d.portion > 0),
   weight: listOf((w) => isObject(w) && typeof w.date === 'string' && Number.isFinite(w.weight)),
   water: (value) => isObject(value) && Object.values(value).every(Number.isFinite),
   goals: (value) => isObject(value) && Object.keys(DEFAULT_GOALS).every((k) => Number.isFinite(value[k])),

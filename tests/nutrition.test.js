@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dishesDB } from '../src/data/dishes'
 import { ingredientsDB, FOOD_CATEGORIES } from '../src/data/ingredients'
 import { recipesDB } from '../src/data/recipes'
-import { buildShoppingList, computeGoals, makeDishLine, makeFoodLine, makeMeal, makeTotalLine, mealMoment } from '../src/lib/nutrition'
+import { buildShoppingList, computeGoals, makeCustomDish, makeDishLine, makeFoodLine, makeMeal, makeTotalLine, mealMoment } from '../src/lib/nutrition'
 
 const chicken = ingredientsDB.find((f) => f.name === 'Blanc de poulet (cru)')
 const egg = ingredientsDB.find((f) => f.name === 'Œuf entier')
@@ -23,6 +23,14 @@ describe('lignes de repas', () => {
     expect(makeDishLine(dish).calcCalories).toBeCloseTo(469)
     expect(makeDishLine(dish, 2).calcCalories).toBeCloseTo(938)
   })
+  it('gère un plat personnel, avec ou sans poids', () => {
+    const heavy = makeCustomDish({ name: ' Hachis ', weight: 450, calories: 630, protein: 27, carbs: 45, fat: 36 })
+    expect(heavy).toMatchObject({ name: 'Hachis', portion: 450, noWeight: false })
+    expect(makeDishLine(heavy).calcCalories).toBeCloseTo(630)
+    const light = makeCustomDish({ name: 'Couscous', weight: 0, calories: 700, protein: '', carbs: '', fat: '' })
+    expect(makeDishLine(light, 1.4)).toMatchObject({ displayQty: '× 1.4', grams: undefined })
+    expect(makeDishLine(light, 1.4).calcCalories).toBeCloseTo(980)
+  })
   it('additionne un repas, estimation libre comprise', () => {
     const meal = makeMeal('Midi', '2026-01-01', [makeFoodLine(chicken, 100), makeTotalLine('Cantine', { calories: 700 })])
     expect(meal.totals).toEqual({ calories: 810, protein: 23.4, carbs: 0, fat: 1.5 })
@@ -39,6 +47,10 @@ describe('objectifs', () => {
   })
   it('ne descend pas sous le métabolisme de base', () => {
     expect(computeGoals({ ...base, goal: 'lose' }).calories).toBe(1649)
+  })
+  it('refuse un déficit si le poids est déjà bas', () => {
+    const thin = { ...base, weight: 52 }
+    expect(computeGoals({ ...thin, goal: 'lose' })).toEqual(computeGoals(thin))
   })
   it('garde des macros cohérentes avec les calories', () => {
     const g = computeGoals({ ...base, gender: 'female', age: 60, weight: 150, height: 155, goal: 'lose' })

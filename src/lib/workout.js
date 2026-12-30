@@ -9,12 +9,15 @@ export const isTimed = (name) => findExercise(name)?.type === 'Temps'
 
 export const emptySet = () => ({ reps: 0, weight: 0, minutes: 0 })
 
+// Série sans son état « faite », propre à la séance en cours.
+const plainSet = ({ reps = 0, weight = 0, minutes = 0 }) => ({ reps, weight, minutes })
+
 // Copie complète : modifier une séance ne doit jamais modifier la routine d'origine.
 export const cloneExercises = (exercises) =>
   exercises.map((exercise) => ({
     id: newId(),
     name: exercise.name,
-    sets: exercise.sets.map((set) => ({ ...emptySet(), ...set })),
+    sets: exercise.sets.map(plainSet),
   }))
 
 export const newExercise = (name = '') => ({ id: newId(), name, sets: [emptySet()] })
@@ -22,14 +25,54 @@ export const newExercise = (name = '') => ({ id: newId(), name, sets: [emptySet(
 export const isPristine = (exercise) =>
   exercise.sets.length === 1 && !exercise.sets[0].reps && !exercise.sets[0].weight && !exercise.sets[0].minutes
 
-export const lastSetsFor = (sessions, name) => {
+// Séries des dernières séances où l'exercice apparaît, de la plus récente à la plus ancienne.
+export const recentSets = (sessions, name, count) => {
   const key = normalize(name)
-  if (!key) return null
-  for (const session of [...sessions].sort((a, b) => b.date.localeCompare(a.date))) {
-    const found = session.exercises.find((e) => normalize(e.name) === key && e.sets.length > 0)
-    if (found) return found.sets.map((set) => ({ ...emptySet(), ...set }))
+  if (!key) return []
+  return [...sessions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((session) => session.exercises.find((e) => normalize(e.name) === key && e.sets.length > 0))
+    .filter(Boolean)
+    .slice(0, count)
+    .map((exercise) => exercise.sets.map(plainSet))
+}
+
+export const lastSetsFor = (sessions, name) => recentSets(sessions, name, 1)[0] ?? null
+
+const best = (sets, field) => Math.max(...sets.map((set) => set[field] || 0))
+const total = (sets, field) => sets.reduce((sum, set) => sum + (set[field] || 0), 0)
+
+const HIGH_REPS = 12
+const LOW_REPS = 8
+
+// Prochain objectif, en double progression : d'abord des répétitions, puis de la charge.
+// Si la dernière séance a reculé, on propose de refaire la précédente avant de monter.
+export const nextTarget = (sessions, name) => {
+  const [last, previous] = recentSets(sessions, name, 2)
+  if (!last) return null
+  const field = isTimed(name) ? 'minutes' : 'reps'
+  const weight = best(last, 'weight')
+  if (previous && best(previous, 'weight') === weight && total(last, field) < total(previous, field))
+    return { kind: 'repeat', last, sets: previous }
+  if (field === 'minutes') return { kind: 'minutes', last, sets: last.map((s) => ({ ...s, minutes: s.minutes + 1 })) }
+  const moreReps = last.map((s) => ({ ...s, reps: s.reps + 1 }))
+  if (weight > 0 && last.every((s) => s.reps >= HIGH_REPS)) {
+    // Haltères : petit saut. Barre et machines : les disques imposent souvent 2,5 kg.
+    const step = /halt[eè]re|marteau|lat[eé]rales/i.test(name) ? 1 : 2.5
+    return { kind: 'weight', step, last, sets: last.map((s) => ({ ...s, weight: s.weight + step, reps: LOW_REPS })), moreReps }
   }
-  return null
+  return { kind: 'reps', last, sets: moreReps }
+}
+
+export const sameSets = (a, b) =>
+  a.length === b.length && a.every((s, i) => s.reps === b[i].reps && s.weight === b[i].weight && s.minutes === b[i].minutes)
+
+// « 3 × 10 à 12 kg », ou le détail si les séries diffèrent.
+export const describeSets = (sets) => {
+  const one = (s) => (s.minutes ? `${s.minutes} min` : s.weight ? `${s.reps} × ${s.weight} kg` : `${s.reps}`)
+  const parts = sets.map(one)
+  if (parts.length > 1 && parts.every((p) => p === parts[0])) return `${parts.length} × (${parts[0]})`
+  return parts.join(' · ')
 }
 
 // Noms connus (historique puis base), sans doublon de casse ou d'accent.
@@ -61,7 +104,6 @@ export const progressFor = (sessions, name) => {
     }))
     .filter((row) => row.sets.length > 0)
     .sort((a, b) => a.date.localeCompare(b.date))
-  const best = (sets, field) => Math.max(...sets.map((set) => set[field] || 0))
   const field = isTimed(name) ? 'minutes' : rows.some((r) => best(r.sets, 'weight') > 0) ? 'weight' : 'reps'
   return {
     unit: { minutes: 'min', weight: 'kg', reps: 'reps' }[field],
@@ -69,11 +111,20 @@ export const progressFor = (sessions, name) => {
   }
 }
 
-// Retire les exercices sans nom et les séries vides avant d'enregistrer.
-export const cleanExercises = (exercises) =>
-  exercises
-    .map((e) => ({ ...e, name: e.name.trim(), sets: e.sets.filter((s) => s.reps || s.weight || s.minutes) }))
+const isFilled = (set) => Boolean(set.reps || set.weight || set.minutes)
+const hasDone = (exercises) => exercises.some((e) => e.sets.some((s) => s.done))
+
+// Séries remplies mais pas cochées. Sans aucune coche, on considère que tout est fait.
+export const uncheckedCount = (exercises) =>
+  hasDone(exercises) ? exercises.flatMap((e) => e.sets).filter((s) => isFilled(s) && !s.done).length : 0
+
+// Garde les séries réellement faites, sans les exercices sans nom ni les séries vides.
+export const cleanExercises = (exercises) => {
+  const onlyDone = hasDone(exercises)
+  return exercises
+    .map((e) => ({ ...e, name: e.name.trim(), sets: e.sets.filter((s) => isFilled(s) && (!onlyDone || s.done)).map(plainSet) }))
     .filter((e) => e.name && e.sets.length > 0)
+}
 
 // Groupes affichés, et les muscles de la base qu'ils contiennent.
 export const GROUPS = {

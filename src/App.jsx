@@ -6,6 +6,7 @@ import Recipes from './pages/Recipes'
 import Shopping from './pages/Shopping'
 import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
+import RestTimer from './components/RestTimer'
 import Toast from './components/Toast'
 import { useStore } from './store'
 import { useT } from './useT'
@@ -99,6 +100,7 @@ const App = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
+          <RestTimer />
           <BottomNav />
         </>
       ) : (

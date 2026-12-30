@@ -32,6 +32,8 @@ const fr = {
   typeBarcode: 'Ou tape le code-barres', ok: 'OK', searching: 'Recherche du produit...',
   productUnknown: 'Produit inconnu : remplis ses valeurs', productOffline: 'Pas de connexion : remplis les valeurs à la main',
 
+  myDishes: 'Mes plats', myPortion: 'ma portion', createDish: 'Créer mon plat', saveDish: 'Enregistrer le plat', dishSaved: 'Ta portion est enregistrée', noDishes: 'Crée un plat que tu manges souvent chez toi.', setMyPortion: 'Régler ma portion', homeVersion: '{name} (maison)', portionWeight: 'Poids de ta portion en g (facultatif)', dishFormHelp: 'Donne les apports de ta portion habituelle. Seules les calories sont obligatoires.', dishFormFromBase: 'Change le poids de ta portion : les apports se recalculent.',
+
   // Sport
   savedRoutines: 'Mes routines', noRoutines: 'Aucune routine enregistrée.', routineTemplates: 'Modèles',
   muscleGroup: 'Groupe musculaire', currentSession: 'Séance en cours', saveRoutine: 'Garder en routine',
@@ -42,8 +44,16 @@ const fr = {
   showMove: 'Voir le geste', allMoves: 'Tous les exercices et leurs gestes', moves: 'Exercices', play: 'Lire', pause: 'Pause',
   howTo: 'Comment faire', avoidTitle: 'À éviter', muscle: 'Muscle principal : {name}', addToSession: 'Ajouter à ma séance', exerciseAdded: 'Exercice ajouté à ta séance',
   safety: 'Douleur vive ou inhabituelle : arrête le mouvement.',
+  rest: 'Repos', skip: 'Passer', restOver: 'Repos terminé, série suivante !', setDone: 'Série faite',
+  confirmUnchecked: '{n} série(s) non cochée(s) ne seront pas enregistrées. Terminer quand même ?',
+  lastTime: 'Dernière fois : {sets}', next_reps: 'Viser +1 répétition', next_weight: 'Viser +{n} kg, 8 répétitions', next_minutes: 'Viser +1 minute', next_repeat: 'Refaire la séance d’avant',
 
   // Évolution
+  week: 'Bilan des 7 derniers jours', avgCalories: 'Calories par jour', avgProtein: 'Protéines par jour', workouts: 'Séances', weightTrend: 'Poids',
+  goalIs: 'objectif {value}', previousWeek: '{n} la semaine d’avant', perWeek: 'par semaine', needMoreWeight: 'pèse-toi 3 fois sur 7 jours', daysLogged: 'Moyennes sur {n} jour(s) noté(s), sans aujourd’hui.',
+  realGoal: 'Objectif ajusté à ton corps', adjustMissing: 'Pour le calculer, il manque :', needMeals: '{n} jour(s) de repas notés', needWeighIns: '{n} pesée(s)', needSpan: '{n} jour(s) entre la première et la dernière pesée',
+  adjustProfile: 'Remplis ton profil pour activer ce calcul.', adjustUnreliable: 'Tes repas et ton poids ne collent pas : il manque sûrement des repas. Note tes journées en entier pour un calcul fiable.',
+  realExpenditure: 'Tu dépenses environ {kcal} kcal par jour, d’après tes repas et ton poids ({trend} kg par semaine).', adjustOk: 'Ton objectif actuel est bien réglé.', adjustApply: 'Passer de {from} à {to} kcal',
   bodyWeight: 'Poids (kg)', addWeight: 'Poids du jour', noWeight: 'Ajoute ton poids pour lancer la courbe.', weightSaved: 'Poids enregistré',
   progress: 'Progression', chooseExercise: 'Choisir un exercice...', progressHelp: 'Choisis un exercice pour voir ta meilleure série par séance.',
   recentSessions: 'Dernières séances', noSessions: 'Aucune séance pour le moment.', exerciseCount: '{n} exercice(s)', best: 'Meilleure série',
@@ -71,6 +81,7 @@ const fr = {
   age: 'Âge', weight: 'Poids (kg)', height: 'Taille (cm)', activity: 'Activité', goal: 'Objectif',
   activity_1: 'Sédentaire (pas de sport)', activity_2: 'Léger (1 à 3 fois par semaine)', activity_3: 'Modéré (3 à 5 fois par semaine)', activity_4: 'Actif (6 à 7 fois par semaine)',
   goal_lose: 'Perte de poids (jusqu’à -500 kcal)', goal_maintain: 'Maintien', goal_gain: 'Prise de masse (+300 kcal)',
+  underweight: 'Ton poids est déjà bas pour ta taille : l’app garde un objectif de maintien, sans déficit. Un médecin peut te conseiller.',
   computeGoals: 'Calculer mes objectifs', haveBackup: "J'ai déjà une sauvegarde",
 }
 
@@ -105,6 +116,7 @@ const en = {
   scanTitle: 'Scan a barcode', cameraError: 'Camera unavailable. Allow access, or type the code below.',
   typeBarcode: 'Or type the barcode', ok: 'OK', searching: 'Looking up the product...',
   productUnknown: 'Unknown product: fill in its values', productOffline: 'No connection: fill in the values by hand',
+  myDishes: 'My dishes', myPortion: 'my portion', createDish: 'Create my dish', saveDish: 'Save dish', dishSaved: 'Your portion is saved', noDishes: 'Create a dish you often eat at home.', setMyPortion: 'Set my portion', homeVersion: '{name} (home)', portionWeight: 'Weight of your portion in g (optional)', dishFormHelp: 'Enter the values for your usual portion. Only calories are required.', dishFormFromBase: 'Change the weight of your portion: the values update.',
 
   savedRoutines: 'My routines', noRoutines: 'No saved routine.', routineTemplates: 'Templates',
   muscleGroup: 'Muscle group', currentSession: 'Current workout', saveRoutine: 'Keep as routine',
@@ -115,7 +127,15 @@ const en = {
   showMove: 'Show the move', allMoves: 'All exercises and how to do them', moves: 'Exercises', play: 'Play', pause: 'Pause',
   howTo: 'How to', avoidTitle: 'Avoid', muscle: 'Main muscle: {name}', addToSession: 'Add to my workout', exerciseAdded: 'Exercise added to your workout',
   safety: 'Sharp or unusual pain: stop the exercise.',
+  rest: 'Rest', skip: 'Skip', restOver: 'Rest over, next set!', setDone: 'Set done',
+  confirmUnchecked: '{n} unticked set(s) will not be saved. Finish anyway?',
+  lastTime: 'Last time: {sets}', next_reps: 'Aim for +1 rep', next_weight: 'Aim for +{n} kg, 8 reps', next_minutes: 'Aim for +1 minute', next_repeat: 'Repeat the previous workout',
 
+  week: 'Last 7 days', avgCalories: 'Calories per day', avgProtein: 'Protein per day', workouts: 'Workouts', weightTrend: 'Weight',
+  goalIs: 'goal {value}', previousWeek: '{n} the week before', perWeek: 'per week', needMoreWeight: 'weigh in 3 times over 7 days', daysLogged: 'Averages over {n} logged day(s), today excluded.',
+  realGoal: 'Goal adjusted to your body', adjustMissing: 'To compute it, still missing:', needMeals: '{n} day(s) of logged meals', needWeighIns: '{n} weigh-in(s)', needSpan: '{n} day(s) between first and last weigh-in',
+  adjustProfile: 'Fill in your profile to enable this.', adjustUnreliable: 'Your meals and weight do not match: some meals are probably missing. Log full days for a reliable result.',
+  realExpenditure: 'You burn about {kcal} kcal a day, based on your meals and weight ({trend} kg per week).', adjustOk: 'Your current goal is well set.', adjustApply: 'Change from {from} to {to} kcal',
   bodyWeight: 'Weight (kg)', addWeight: "Today's weight", noWeight: 'Add your weight to start the chart.', weightSaved: 'Weight saved',
   progress: 'Progress', chooseExercise: 'Choose an exercise...', progressHelp: 'Choose an exercise to see your best set per workout.',
   recentSessions: 'Latest workouts', noSessions: 'No workout yet.', exerciseCount: '{n} exercise(s)', best: 'Best set',
@@ -139,6 +159,7 @@ const en = {
   age: 'Age', weight: 'Weight (kg)', height: 'Height (cm)', activity: 'Activity', goal: 'Goal',
   activity_1: 'Sedentary (no exercise)', activity_2: 'Light (1 to 3 times a week)', activity_3: 'Moderate (3 to 5 times a week)', activity_4: 'Active (6 to 7 times a week)',
   goal_lose: 'Lose weight (up to -500 kcal)', goal_maintain: 'Maintain', goal_gain: 'Gain mass (+300 kcal)',
+  underweight: 'Your weight is already low for your height: the app keeps a maintenance goal, with no deficit. A doctor can advise you.',
   computeGoals: 'Compute my goals', haveBackup: 'I already have a backup',
 }
 

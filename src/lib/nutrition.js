@@ -38,8 +38,10 @@ export const PORTIONS = [
 ]
 
 // Ligne estimée à l'œil : une portion type multipliée par une taille.
+// Un plat personnel sans poids connu (noWeight) compte ses apports pour une portion de 100.
 export const makeDishLine = (dish, factor = 1) => {
-  const grams = Math.round(dish.portion * factor)
+  const amount = dish.portion * factor
+  const grams = Math.round(amount)
   return {
     uniqueId: newId(),
     dishId: dish.id,
@@ -47,11 +49,34 @@ export const makeDishLine = (dish, factor = 1) => {
     unit: dish.unit ?? 'g',
     estimated: true,
     factor,
-    grams,
-    displayQty: `≈ ${grams} ${dish.unit ?? 'g'}`,
-    ...calcFor(dish, grams),
+    grams: dish.noWeight ? undefined : grams,
+    displayQty: dish.noWeight ? (factor === 1 ? '' : `× ${factor}`) : `≈ ${grams} ${dish.unit ?? 'g'}`,
+    ...calcFor(dish, dish.noWeight ? amount : grams),
   }
 }
+
+// Plat personnel : l'utilisateur donne les apports de sa portion, on les ramène à 100 g.
+export const makeCustomDish = ({ id, name, weight, calories, protein, carbs, fat }) => {
+  const portion = weight > 0 ? weight : 100
+  const per100 = (value) => ((Number(value) || 0) * 100) / portion
+  return {
+    id: id ?? newId(),
+    name: name.trim(),
+    portion,
+    noWeight: !(weight > 0),
+    calories: per100(calories),
+    protein: per100(protein),
+    carbs: per100(carbs),
+    fat: per100(fat),
+  }
+}
+
+export const portionOf = (dish, weight = dish.portion) => ({
+  calories: Math.round((dish.calories * weight) / 100),
+  protein: round1((dish.protein * weight) / 100),
+  carbs: round1((dish.carbs * weight) / 100),
+  fat: round1((dish.fat * weight) / 100),
+})
 
 // Ligne dont on connaît seulement les apports (estimation libre, recette).
 export const makeTotalLine = (name, totals) => ({
@@ -97,15 +122,23 @@ export const mealMoment = (hour) => {
   return 'dinner'
 }
 
-// Mifflin-St Jeor. En perte de poids, on ne descend jamais sous le métabolisme de base.
-export const computeGoals = ({ gender, age, weight, height, activity, goal }) => {
-  const bmr = 10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161)
-  const tdee = bmr * activity
-  let calories = tdee
-  if (goal === 'lose') calories = Math.max(tdee - 500, bmr)
-  if (goal === 'gain') calories = tdee + 300
-  calories = Math.round(calories)
+// Métabolisme de base, formule de Mifflin-St Jeor.
+export const basalRate = ({ gender, age, weight, height }) =>
+  10 * weight + 6.25 * height - 5 * age + (gender === 'male' ? 5 : -161)
 
+// Sous un IMC de 18,5, l'app ne propose pas de perdre du poids.
+export const isUnderweight = ({ weight, height }) => weight > 0 && height > 0 && weight / (height / 100) ** 2 < 18.5
+
+// Écart à la dépense selon l'objectif. En perte de poids, jamais sous le métabolisme de base.
+export const targetCalories = (expenditure, profile) => {
+  if (profile.goal === 'gain') return Math.round(expenditure + 300)
+  if (profile.goal === 'lose' && !isUnderweight(profile)) return Math.round(Math.max(expenditure - 500, basalRate(profile)))
+  return Math.round(expenditure)
+}
+
+export const computeGoals = (profile) => macrosFor(targetCalories(basalRate(profile) * profile.activity, profile), profile.weight)
+
+export const macrosFor = (calories, weight) => {
   let protein = weight * 2
   let fat = weight
   // Si protéines + lipides dépassent déjà le total, on les réduit pour rester cohérent.
@@ -127,7 +160,7 @@ export const buildShoppingList = (recipes, portions) => {
     const count = portions[recipe.id] || 0
     if (count <= 0) continue
     for (const line of recipe.ingredients) {
-      if (!line.grams) continue
+      if (!line.grams || line.estimated) continue
       const key = `${line.name.toLowerCase()}|${line.unit}`
       const item = items.get(key) ?? { key, name: line.name, unit: line.unit, countInfo: line.countInfo, grams: 0 }
       item.grams += line.grams * count

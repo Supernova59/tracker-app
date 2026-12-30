@@ -43,7 +43,7 @@ describe('traductions', () => {
     for (const key of used) expect(translations.fr, key).toHaveProperty(key)
   })
   it('n’a pas de clé inutile', () => {
-    const dynamic = /^(portion_|meal_|activity_|goal_)|^(kg|reps|min|calories|protein|carbs|fat|saveError)$/
+    const dynamic = /^(portion_|meal_|activity_|goal_|next_)|^(kg|reps|min|calories|protein|carbs|fat|saveError)$/
     const unused = Object.keys(translations.fr).filter((key) => !dynamic.test(key) && !source.includes(`'${key}'`))
     expect(unused).toEqual([])
   })

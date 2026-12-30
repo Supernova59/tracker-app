@@ -34,9 +34,18 @@ const fr = {
   tellMeal: 'Dis ce que tu as mangé', tellExample: '« Ce midi, lasagnes et un yaourt »', tellPlaceholder: 'Ce midi une grosse assiette de lasagnes et un yaourt. Hier soir, raclette.',
   tellHelp: "Écris comme tu parles, ou utilise le micro de ton clavier. Tu peux dire le repas, le jour et la quantité. Rien ne sort du téléphone.", tellHelpVoice: "Écris comme tu parles, ou touche le micro. Tu peux dire le repas, le jour et la quantité. L'app comprend le français.",
   dictate: 'Dicter', voiceError: 'La dictée ne marche pas sur ce téléphone. Utilise le micro du clavier.', addAll: 'Ajouter ({n})', phraseAdded: '{n} {n|ajouté|ajoutés}, {kcal} kcal', toCheck: 'à vérifier', ratherThis: 'Plutôt :',
-  notUnderstood: 'Pas compris : {list}. Ajoute-les avec le bouton + du repas.', tellCheck: 'Touche une ligne pour changer la quantité ou le plat.',
+  notUnderstood: 'Pas compris. Touche un mot pour me le montrer :', tellCheck: 'Touche une ligne pour changer la quantité ou le plat.',
 
   widgetLeft: 'kcal restantes', widgetOver: 'kcal au-dessus', addWidget: "Mettre le widget sur l'écran d'accueil", widgetHelp: "Appuie longtemps sur l'écran d'accueil, puis Widgets, puis Tracker.",
+
+  teachTitle: 'C’est quoi, « {word} » ?', teachHelp: "Cherche le plat ou l'aliment le plus proche. L'app s'en souviendra la prochaine fois.", ignoreWord: 'Ignorer ce mot', wordLearned: '« {word} » : appris', wordIgnored: '« {word} » sera ignoré',
+  learnedWords: 'Mots appris ({n})', learnedTitle: 'Mots appris', wordSkipped: 'ignoré', wordGone: 'plat supprimé',
+
+  // Mode guidé
+  guidedMode: 'Mode guidé', exerciseOf: 'Exercice {n} sur {total}', setOf: 'Série {n} sur {total}', exerciseDone: 'Exercice terminé', previousExercise: 'Exercice précédent', nextExercise: 'Exercice suivant',
+  lessOf: 'Moins : {name}', moreOf: 'Plus : {name}', setFinished: 'Série faite', continueNext: 'Continuer', nextSet: '{name}, série {n}', upNext: 'Ensuite : {name}', goAgain: "C'est reparti",
+  startHold: 'Lancer le chrono', stopHold: "J'arrête", getReady: 'Mets-toi en place', holdGoal: 'Objectif : {n} s', goalReached: 'Objectif atteint, continue si tu peux',
+  allDone: 'Séance finie', allDoneTitle: 'Tout est fait, bravo', allDoneText: 'Enregistre ta séance pour voir ton bilan.', finishTitleShort: 'Enregistrer la séance',
 
   // Corps et coach
   yourBody: 'Ton corps', bodyHint: 'Touche un muscle, fais tourner avec le doigt.', turnBody: 'Corps en 3D, flèches gauche et droite pour tourner', muscles: 'Muscles',
@@ -91,7 +100,7 @@ const fr = {
   lastAutoBackup: 'Dernière copie automatique : {date}.', export: 'Exporter mes données', import: 'Importer une sauvegarde', exportDone: 'Sauvegarde créée', exportError: "L'export a échoué. Réessaie.",
   confirmImport: 'La sauvegarde contient {meals} repas et {sessions} {sessions|séance|séances}. Elle remplacera tes données actuelles.', replaceData: 'Remplacer mes données', importDone: 'Données importées', importError: "Ce fichier n'est pas une sauvegarde de Tracker",
   appearance: 'Thème', themeAuto: 'Auto', themeLight: 'Clair', themeDark: 'Sombre', language: 'Langue',
-  sourcesText: 'Valeurs nutritionnelles : table Ciqual 2025 (Anses), complétée par des estimations. Produits scannés : Open Food Facts.', version: 'Version {v}',
+  sourcesText: 'Valeurs nutritionnelles : table Ciqual 2025 (Anses), complétée par des estimations. Produits scannés : Open Food Facts.', version: 'Version {v}, du {date}',
 
   // Premier lancement
   welcomeTitle: 'Mange, bouge, note', welcomeText: 'Quelques infos pour calculer ton objectif du jour. Elles restent sur ton téléphone.', profileTitle: 'Mon profil', sex: 'Sexe', male: 'Homme', female: 'Femme',
@@ -133,8 +142,16 @@ const en = {
   tellMeal: 'Say what you ate', tellExample: 'In French: « Ce midi, lasagnes et un yaourt »', tellPlaceholder: 'Ce midi une grosse assiette de lasagnes et un yaourt. Hier soir, raclette.',
   tellHelp: 'Write in French the way you speak, or use your keyboard microphone. You can name the meal, the day and the amount. Nothing leaves the phone.', tellHelpVoice: 'Write in French the way you speak, or tap the microphone. You can name the meal, the day and the amount.',
   dictate: 'Dictate', voiceError: 'Dictation does not work on this phone. Use the keyboard microphone.', addAll: 'Add ({n})', phraseAdded: '{n} added, {kcal} kcal', toCheck: 'please check', ratherThis: 'Or rather:',
-  notUnderstood: 'Not understood: {list}. Add them with the + button of the meal.', tellCheck: 'Tap a line to change the amount or the dish.',
+  notUnderstood: 'Not understood. Tap a word to teach it:', tellCheck: 'Tap a line to change the amount or the dish.',
   widgetLeft: 'kcal left', widgetOver: 'kcal over', addWidget: 'Add the widget to the home screen', widgetHelp: 'Long-press the home screen, then Widgets, then Tracker.',
+
+  teachTitle: 'What is “{word}”?', teachHelp: 'Search for the closest dish or food. The app will remember it next time.', ignoreWord: 'Ignore this word', wordLearned: '“{word}”: learned', wordIgnored: '“{word}” will be ignored',
+  learnedWords: 'Learned words ({n})', learnedTitle: 'Learned words', wordSkipped: 'ignored', wordGone: 'dish deleted',
+
+  guidedMode: 'Guided mode', exerciseOf: 'Exercise {n} of {total}', setOf: 'Set {n} of {total}', exerciseDone: 'Exercise done', previousExercise: 'Previous exercise', nextExercise: 'Next exercise',
+  lessOf: 'Less: {name}', moreOf: 'More: {name}', setFinished: 'Set done', continueNext: 'Continue', nextSet: '{name}, set {n}', upNext: 'Next: {name}', goAgain: "Let's go",
+  startHold: 'Start the timer', stopHold: 'Stop', getReady: 'Get into position', holdGoal: 'Goal: {n} s', goalReached: 'Goal reached, keep going if you can',
+  allDone: 'Workout done', allDoneTitle: 'All done, well played', allDoneText: 'Save your workout to see the summary.', finishTitleShort: 'Save the workout',
 
   yourBody: 'Your body', bodyHint: 'Tap a muscle, drag to turn around.', turnBody: '3D body, left and right arrows to turn', muscles: 'Muscles',
   status_ready: 'Ready', status_recovering: 'Recovering', status_tired: 'Tired', bodySummary: '{n} muscles ready out of {total}. Estimated from your sets of the last 3 days.',
@@ -184,7 +201,7 @@ const en = {
   lastAutoBackup: 'Last automatic copy: {date}.', export: 'Export my data', import: 'Import a backup', exportDone: 'Backup created', exportError: 'Export failed. Try again.',
   confirmImport: 'The backup contains {meals} meals and {sessions} {sessions|workout|workouts}. It will replace your current data.', replaceData: 'Replace my data', importDone: 'Data imported', importError: 'This file is not a Tracker backup',
   appearance: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', language: 'Language',
-  sourcesText: 'Nutrition values: Ciqual 2025 table (Anses), completed with estimates. Scanned products: Open Food Facts.', version: 'Version {v}',
+  sourcesText: 'Nutrition values: Ciqual 2025 table (Anses), completed with estimates. Scanned products: Open Food Facts.', version: 'Version {v}, {date}',
 
   welcomeTitle: 'Eat, move, log', welcomeText: 'A few details to work out your daily goal. They stay on your phone.', profileTitle: 'My profile', sex: 'Sex', male: 'Male', female: 'Female',
   age: 'Age', weight: 'Weight (kg)', height: 'Height (cm)', activity: 'Exercise per week', goal: 'Goal',

@@ -52,6 +52,23 @@ export const listenBackButton = () => {
   })
 }
 
+// Garde l'écran allumé tant que l'app est affichée. Renvoie de quoi le relâcher.
+export const keepAwake = () => {
+  let lock = null
+  let released = false
+  navigator.wakeLock
+    ?.request('screen')
+    .then((sentinel) => {
+      lock = sentinel
+      if (released) lock.release()
+    })
+    .catch(() => {})
+  return () => {
+    released = true
+    lock?.release().catch(() => {})
+  }
+}
+
 // --- Notification de fin de repos : la seule façon de prévenir écran éteint.
 const REST_ID = 1
 const CHANNEL = 'rest'

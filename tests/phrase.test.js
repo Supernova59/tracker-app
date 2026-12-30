@@ -83,3 +83,10 @@ it('phrase : chaque nom du catalogue se retrouve lui-même', () => {
   const missed = buildCatalog().filter((e) => e.type === 'dishes').filter((entry) => read(entry.name.split('(')[0]).items[0]?.entry.key !== entry.key)
   expect(missed.map((e) => e.name)).toEqual([])
 })
+
+it('phrase : apprend un mot, ou l’ignore', () => {
+  const taught = buildIndex(buildCatalog(), { quinquina: 'dish:vin', truite: 'dish:saumon', blabla: null, perdu: 'dish:supprime' })
+  const { items, unknown } = parsePhrase('2 verres de quinquina, une truite, blabla, perdu', taught)
+  expect(items.map((i) => `${i.entry.key} x${i.amount}`)).toEqual(['dish:vin x2', 'dish:saumon x1'])
+  expect(unknown).toEqual(['perdu'])
+})

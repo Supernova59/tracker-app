@@ -73,7 +73,8 @@ const close = (a, b) => {
 const contentOf = (text) => tokensOf(text).filter((w) => w !== ',' && !SKIP.has(w) && !LINKS.has(w) && !/^\d/.test(w))
 
 // Prépare une seule fois les mots de chaque entrée du catalogue.
-export const buildIndex = (catalog) => {
+// learned : mots appris de l'utilisateur, { mot: clé de l'entrée, ou null pour l'ignorer }.
+export const buildIndex = (catalog, learned = {}) => {
   const rows = catalog.map((entry) => {
     const [outer] = entry.name.split('(')
     return { entry, need: contentOf(outer), extra: contentOf(entry.name.slice(outer.length)), alias: false }
@@ -81,7 +82,12 @@ export const buildIndex = (catalog) => {
   const byKey = new Map(catalog.map((entry) => [entry.key, entry]))
   for (const [key, list] of Object.entries(ALIASES))
     for (const alias of list.split('|')) if (byKey.has(key)) rows.push({ entry: byKey.get(key), need: words(alias).map(singular), extra: [], alias: true })
-  return rows.filter((row) => row.need.length > 0)
+  const ignored = new Set()
+  for (const [word, key] of Object.entries(learned)) {
+    if (key === null) ignored.add(word)
+    else if (byKey.has(key)) rows.push({ entry: byKey.get(key), need: [word], extra: [], alias: true, learned: true })
+  }
+  return Object.assign(rows.filter((row) => row.need.length > 0), { ignored })
 }
 
 // Combien de mots cette entrée explique, à partir d'une position.
@@ -124,7 +130,7 @@ const bestMatch = (index, tokens, start, usual) => {
     const { used, end, covered } = explain(row, tokens, start)
     if (used === 0 || covered === 0) continue
     const { entry } = row
-    const score = used * 10 + covered * 4 + (row.alias ? 3.5 : 0) + (entry.own ? 9 : 0) + (entry.type === 'dishes' ? 1.5 : 0) + (entry.type === 'recipes' ? -4 : 0) + (usual.has(entry.key) ? 2 : 0) + (/\(cru/.test(entry.name) ? -1.5 : 0)
+    const score = used * 10 + covered * 4 + (row.alias ? 3.5 : 0) + (row.learned ? 20 : 0) + (entry.own ? 9 : 0) + (entry.type === 'dishes' ? 1.5 : 0) + (entry.type === 'recipes' ? -4 : 0) + (usual.has(entry.key) ? 2 : 0) + (/\(cru/.test(entry.name) ? -1.5 : 0)
     const previous = found.get(entry.key)
     if (!previous || score > previous.score) found.set(entry.key, { entry, score, used, end, sure: row.alias || covered >= 0.6 })
   }
@@ -259,7 +265,7 @@ export const parsePhrase = (text, index, usualAmounts = new Map()) => {
 
     const matches = j < tokens.length ? bestMatch(index, tokens, j, usualAmounts) : []
     const word = tokens[j]
-    const filler = FILLERS.has(word) && !(matches[0]?.used > 1)
+    const filler = (FILLERS.has(word) || index.ignored.has(word)) && !(matches[0]?.used > 1)
     if (matches.length === 0 || filler) {
       if (j > i) {
         // Rien après cette quantité : on relit le mot seul, c'est peut-être « midi » ou « hier ».

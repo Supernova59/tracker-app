@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react'
+import { Info, Maximize2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatClock, toDateKey } from '../lib/dates'
 import { newId } from '../lib/nutrition'
@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { useT } from '../useT'
 import ExerciseGuide from './ExerciseGuide'
 import ExerciseList from './ExerciseList'
+import GuidedWorkout from './GuidedWorkout'
 import Sheet from './Sheet'
 import WorkoutExercise from './WorkoutExercise'
 
@@ -28,6 +29,7 @@ const ActiveWorkout = ({ onFinished }) => {
   const [picking, setPicking] = useState(workout.exercises.length === 0)
   const [guide, setGuide] = useState(null)
   const [confirming, setConfirming] = useState(false)
+  const [guided, setGuided] = useState(false)
   const { exercises } = workout
   const allSets = exercises.flatMap((e) => e.sets)
   const done = allSets.filter((s) => s.done).length
@@ -86,6 +88,12 @@ const ActiveWorkout = ({ onFinished }) => {
         <div aria-hidden="true" className="h-1 bg-line"><div className="h-full bg-plate-green transition-[width] duration-300" style={{ width: `${allSets.length ? (done / allSets.length) * 100 : 0}%` }} /></div>
       </div>
 
+      {exercises.length > 0 && (
+        <div className="bg-surface px-4 py-3">
+          <button type="button" onClick={() => setGuided(true)} className="btn-soft w-full"><Maximize2 size={18} aria-hidden="true" />{t('guidedMode')}</button>
+        </div>
+      )}
+
       {exercises.map((exercise, index) => (
         <WorkoutExercise
           key={exercise.id}
@@ -114,6 +122,15 @@ const ActiveWorkout = ({ onFinished }) => {
       {/* Place pour le minuteur, qui cacherait le bas de la page. */}
       {rest && <div className="h-14" />}
 
+      {guided && (
+        <GuidedWorkout
+          exercises={exercises}
+          sessions={sessions}
+          onChange={(next) => edit((list) => list.map((e) => (e.id === next.id ? next : e)))}
+          onFinish={finish}
+          onClose={() => setGuided(false)}
+        />
+      )}
       {picking && (
         <Sheet title={t('addExercise')} onClose={() => setPicking(false)} tall>
           <ExerciseList

@@ -6,7 +6,7 @@ import { useSheets } from '../sheets'
 import { useT } from '../useT'
 
 // Panneau qui monte du bas. Se ferme avec la croix, le fond, Échap ou le bouton retour d'Android.
-const Sheet = ({ title, onClose, children, footer, tall = false, lead }) => {
+const Sheet = ({ title, onClose, children, footer, tall = false, full = false, lead }) => {
   const { t } = useT()
   const id = useId()
   const panel = useRef(null)
@@ -50,8 +50,9 @@ const Sheet = ({ title, onClose, children, footer, tall = false, lead }) => {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`sheet-in relative flex w-full max-w-[520px] flex-col rounded-t-2xl bg-surface outline-none ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}
+        className={`sheet-in relative flex w-full max-w-[520px] flex-col bg-surface outline-none ${full ? 'h-[100dvh]' : tall ? 'h-[92dvh] rounded-t-2xl' : 'max-h-[92dvh] rounded-t-2xl'}`}
       >
+        {full && <div style={{ height: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }} />}
         <div className="flex items-center gap-1 py-2 pl-4 pr-2">
           {lead}
           <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h2>

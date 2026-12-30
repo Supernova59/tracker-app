@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { canonicalName, cleanExercises, cloneExercises, describeSets, lastSetsFor, newRecords, nextTarget, performedExercises, progressFor, sessionGroup, startExercises, suggestRoutine, templates, uncheckedCount } from '../src/lib/workout'
+import {
+  canonicalName, cleanExercises, cloneExercises, currentStep, describeSets, lastSetsFor, newRecords, nextTarget, performedExercises, progressFor, sessionGroup, startExercises, suggestRoutine, suggestedSet, templates, uncheckedCount,
+} from '../src/lib/workout'
 
 const session = (date, name, sets) => ({ id: date + name, date, exercises: [{ name, sets }] })
 
@@ -81,5 +83,27 @@ describe('nouveautés de séance', () => {
     expect(startExercises(routines[0], [])[0].sets[0].reps).toBe(5)
     expect(startExercises(templates[0], [])[0].sets).toHaveLength(3)
     expect(suggestRoutine([], []).exercises.length).toBeGreaterThan(0)
+  })
+})
+
+describe('mode guidé', () => {
+  const set = (done, extra) => ({ reps: 0, weight: 0, minutes: 0, seconds: 0, done, ...extra })
+  const list = [
+    { id: 'a', name: 'Pompes', sets: [set(true, { reps: 12 }), set(false)] },
+    { id: 'b', name: 'Gainage (Planche)', sets: [set(false), set(false)] },
+  ]
+  it('va à la première série à faire, ou à l’exercice choisi', () => {
+    expect(currentStep(list)).toMatchObject({ index: 0, setIndex: 1 })
+    expect(currentStep(list, 'b')).toMatchObject({ index: 1, setIndex: 0 })
+    const done = list.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: true })) }))
+    expect(currentStep(done)).toBeNull()
+    expect(currentStep(done, 'a')).toMatchObject({ index: 0, setIndex: null })
+    expect(currentStep([])).toBeNull()
+  })
+  it('propose les valeurs de la série d’avant, sinon un départ courant', () => {
+    expect(suggestedSet(list[0], 1)).toMatchObject({ reps: 12 })
+    expect(suggestedSet(list[1], 0)).toMatchObject({ seconds: 30, reps: 0 })
+    expect(suggestedSet({ name: 'Pompes', sets: [set(false)] }, 0)).toMatchObject({ reps: 10, weight: 0 })
+    expect(suggestedSet({ name: 'Pompes', sets: [set(false, { reps: 7 })] }, 0).reps).toBe(7)
   })
 })

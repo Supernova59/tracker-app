@@ -17,12 +17,12 @@ const frameOf = (move) => {
   const range = (k) => [Math.min(...points.map((p) => p[k])), Math.max(...points.map((p) => p[k]))]
   const [x, y, z] = [range(0), range(1), range(2)]
   const middle = ([low, high]) => (low + high) / 2
-  const center = [middle(x), Math.max(0, y[0] - 6) / 2 + (y[1] + 11) / 2, middle(z)]
+  const center = [middle(x), Math.max(0, y[0] - 6) / 2 + (y[1] + 8) / 2, middle(z)]
   const margin = move.margin ?? 0
   const gear = { barbell: 12, plates: 16 }[move.grip] ?? 0
   return {
     center,
-    tall: Math.max(36, center[1] + 5 + margin * 0.5),
+    tall: Math.max(38, center[1] + 9 + margin * 0.5),
     wide: Math.max(34, gear + 24, ...points.map((p) => Math.hypot(p[0] - center[0], p[2] - center[2]) + 9 + margin)),
     rise: move.rise ?? 0.14,
   }
@@ -70,7 +70,7 @@ const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
 
   return (
     <div {...orbit.handlers} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} className="cursor-grab touch-pan-y select-none rounded-xl active:cursor-grabbing">
-      <canvas ref={canvas} aria-hidden="true" className="block aspect-[5/4] w-full" />
+      <canvas ref={canvas} aria-hidden="true" className="block aspect-[5/4] max-h-[34dvh] w-full" />
     </div>
   )
 }

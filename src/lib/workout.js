@@ -87,6 +87,9 @@ export const suggestRoutine = (routines, sessions) => {
 const best = (sets, field) => Math.max(0, ...sets.map((set) => set[field] || 0))
 const total = (sets, field) => sets.reduce((sum, set) => sum + (set[field] || 0), 0)
 
+// Haltères : petit saut. Barre et machines : les disques imposent souvent 2,5 kg.
+export const weightStep = (name) => (/halt[eè]re|marteau|lat[eé]rales|oiseau|bulgare|t[eê]te/i.test(name) ? 1 : 2.5)
+
 const HIGH_REPS = 12
 const LOW_REPS = 8
 
@@ -105,8 +108,7 @@ export const nextTarget = (sessions, name) => {
   }
   const moreReps = last.map((s) => ({ ...s, reps: s.reps + 1 }))
   if (weight > 0 && last.every((s) => s.reps >= HIGH_REPS)) {
-    // Haltères : petit saut. Barre et machines : les disques imposent souvent 2,5 kg.
-    const step = /halt[eè]re|marteau|lat[eé]rales|oiseau|bulgare|t[eê]te/i.test(name) ? 1 : 2.5
+    const step = weightStep(name)
     return { kind: 'weight', step, last, sets: last.map((s) => ({ ...s, weight: s.weight + step, reps: LOW_REPS })), moreReps }
   }
   return { kind: 'reps', last, sets: moreReps }
@@ -192,6 +194,25 @@ export const newRecords = (previousSessions, exercises) =>
     const beaten = now.weight > old.weight || (now.weight === old.weight && now[field] > old[field])
     return beaten ? [{ name, set: { ...emptySet(), ...now } }] : []
   })
+
+// Où en est la séance : l'exercice choisi, sinon le premier qui a encore une série à faire.
+export const currentStep = (exercises, chosen = null) => {
+  const pending = (e) => e.sets.some((s) => !s.done)
+  const exercise = exercises.find((e) => e.id === chosen) ?? exercises.find(pending) ?? null
+  if (!exercise) return null
+  const setIndex = exercise.sets.findIndex((s) => !s.done)
+  return { exercise, index: exercises.indexOf(exercise), setIndex: setIndex < 0 ? null : setIndex }
+}
+
+// Valeurs proposées pour une série vide : celles de la série d'avant, sinon un point de départ courant.
+const FIRST_TRY = { reps: 10, weight: 0, minutes: 10, seconds: 30 }
+export const suggestedSet = (exercise, setIndex) => {
+  const set = exercise.sets[setIndex]
+  if (isFilled(set)) return set
+  const before = exercise.sets[setIndex - 1]
+  if (before && isFilled(before)) return { ...plainSet(before) }
+  return { ...plainSet(set), ...Object.fromEntries(fieldsFor(exercise.name).map((field) => [field, FIRST_TRY[field]])) }
+}
 
 export const sessionStats = (exercises) => {
   const sets = exercises.flatMap((e) => e.sets)

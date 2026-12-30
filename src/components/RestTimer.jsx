@@ -1,26 +1,9 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatClock } from '../lib/dates'
-import { isAway, scheduleRestAlert } from '../lib/native'
+import { isAway, keepAwake, scheduleRestAlert } from '../lib/native'
 import { useStore } from '../store'
 import { useT } from '../useT'
-
-// Garde l'écran allumé pendant le repos, tant que l'app est affichée.
-const keepAwake = () => {
-  let lock = null
-  let released = false
-  navigator.wakeLock
-    ?.request('screen')
-    .then((sentinel) => {
-      lock = sentinel
-      if (released) lock.release()
-    })
-    .catch(() => {})
-  return () => {
-    released = true
-    lock?.release().catch(() => {})
-  }
-}
 
 const Countdown = ({ endsAt, total }) => {
   const { t } = useT()

@@ -21,6 +21,8 @@ const DEFAULTS = {
   workout: null,
   shopping: { portions: {}, checked: [] },
   autoBackupAt: null,
+  // Mots appris pour la saisie par phrase : { mot: plat ou aliment, null = à ignorer }.
+  words: {},
   // Derniers choix pour une séance sur mesure.
   coach: { minutes: 30, gear: 'none' },
 }

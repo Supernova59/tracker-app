@@ -21,6 +21,7 @@ const FIELDS = {
   customDishes: listOf((d) => isObject(d) && typeof d.name === 'string' && Number.isFinite(d.calories) && d.portion > 0),
   weight: listOf((w) => isObject(w) && typeof w.date === 'string' && Number.isFinite(w.weight)),
   water: (value) => isObject(value) && Object.values(value).every(Number.isFinite),
+  words: (value) => isObject(value) && Object.values(value).every((v) => v === null || typeof v === 'string'),
   goals: (value) => isObject(value) && Object.keys(DEFAULT_GOALS).every((k) => Number.isFinite(value[k])),
   profile: isObject,
 }

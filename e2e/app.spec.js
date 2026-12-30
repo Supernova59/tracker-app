@@ -302,6 +302,11 @@ for (const scheme of ['light', 'dark'])
     await button(page, 'Commencer cette séance').click()
     await button(page, 'Série 1 faite').first().click()
     await check('séance')
+    await button(page, 'Mode guidé').click()
+    await expect(dialog(page).getByRole('slider')).toBeVisible()
+    await check('mode guidé, repos')
+    await button(page, "C'est reparti").click()
+    await check('mode guidé')
   })
 
 test('rien ne déborde sur un petit écran, en français et en anglais', async ({ page }) => {
@@ -326,7 +331,7 @@ test('phrase : plusieurs repas d’un coup, correction, annulation', async ({ pa
   await expect(box).toBeFocused()
   await box.fill('Au goûter une banane et du quinquina, ce soir une grosse assiette de couscous, hier soir une pizza')
   await expect(dialog(page).getByRole('heading', { level: 3 })).toHaveText(['Dîner, hier', 'Goûter', 'Dîner'])
-  await expect(page.getByText(/Pas compris : quinquina/)).toBeVisible()
+  await expect(button(page, 'quinquina')).toBeVisible()
   // Change la taille, retire la banane.
   await button(page, /^Couscous/).click()
   await button(page, 'Petite', { exact: true }).click()
@@ -387,4 +392,63 @@ test('geste en 3D : tourne au doigt et au clavier, ralenti, sans 3D aussi', asyn
   await button(page, /^Pompes/).first().click()
   await expect(page.getByRole('dialog').getByRole('img', { name: 'Pompes' })).toBeVisible()
   await expect(page.getByRole('slider')).toHaveCount(0)
+})
+
+test('phrase : apprend un mot inconnu, puis l’oublie', async ({ page }) => {
+  await start(page)
+  await button(page, 'Dis ce que tu as mangé').click()
+  const box = page.getByRole('textbox', { name: 'Dis ce que tu as mangé' })
+  await box.fill('ce soir du quinquina')
+  await button(page, 'quinquina').click()
+  await page.getByRole('searchbox').fill('vin')
+  await button(page, 'Vin', { exact: true }).click()
+  await expect(button(page, /^Vin/)).toBeVisible()
+  await expect(button(page, 'quinquina')).toHaveCount(0)
+  // Retenu après fermeture.
+  await reload(page)
+  await button(page, 'Dis ce que tu as mangé').click()
+  await box.fill('quinquina')
+  await expect(button(page, 'Ajouter (1)')).toBeEnabled()
+  await button(page, 'Fermer').click()
+  await tab(page, 'Profil')
+  await button(page, 'Mots appris (1)').click()
+  await button(page, 'Supprimer quinquina').click()
+  await button(page, 'Fermer').click()
+  await expect(button(page, /Mots appris/)).toHaveCount(0)
+})
+
+test('mode guidé : séries, repos, chrono de gainage, bilan', async ({ page }) => {
+  test.slow()
+  await start(page)
+  await tab(page, 'Sport')
+  await button(page, 'Séance libre').click()
+  for (const name of ['Pompes', 'Gainage (Planche)']) {
+    if (name !== 'Pompes') await button(page, 'Ajouter un exercice').click()
+    await page.getByRole('searchbox').fill(name)
+    await dialog(page).getByRole('listitem').filter({ hasText: name }).first().getByRole('button').first().click()
+  }
+  await button(page, 'Mode guidé').click()
+  const guided = dialog(page)
+  await expect(guided.getByRole('heading', { name: 'Exercice 1 sur 2' })).toBeVisible()
+  for (let i = 1; i <= 3; i += 1) {
+    await expect(guided).toContainText(`Série ${i} sur 3`)
+    await button(page, 'Plus : reps').click()
+    await button(page, 'Série faite').click()
+    await expect(guided.getByRole('timer')).toBeVisible()
+    await button(page, "C'est reparti").click()
+  }
+  // L'exercice suivant s'enchaîne, avec un chrono.
+  await expect(guided.getByRole('heading', { name: 'Exercice 2 sur 2' })).toBeVisible()
+  for (let i = 0; i < 3; i += 1) {
+    await button(page, 'Lancer le chrono').click()
+    await page.waitForTimeout(i === 0 ? 5200 : 4300)
+    await button(page, "J'arrête").click()
+    if (i < 2) await button(page, "C'est reparti").click()
+  }
+  await expect(guided).toContainText('Tout est fait')
+  await button(page, 'Enregistrer la séance').click()
+  await expect(page.getByRole('dialog', { name: 'Séance enregistrée' })).toBeVisible()
+  await button(page, 'Terminé').click()
+  await tab(page, 'Évolution')
+  await expect(page.getByText(/Pompes/).first()).toBeVisible()
 })

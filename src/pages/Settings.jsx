@@ -2,6 +2,7 @@ import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ImportButton from '../components/ImportButton'
+import WordsRow from '../components/WordsRow'
 import { buildBackup } from '../lib/backup'
 import { formatDay, toDateKey } from '../lib/dates'
 import { isNative, pinWidget } from '../lib/native'
@@ -86,6 +87,7 @@ const Settings = () => {
       <section className="band rows py-2">
         <Choice label={t('appearance')} value={theme} onChange={setTheme} options={[['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]]} />
         <Choice label={t('language')} value={lang} onChange={setLang} options={[['fr', 'Français'], ['en', 'English']]} />
+        <WordsRow />
         {isNative && (
           <div className="py-1.5">
             <button type="button" onClick={async () => { if (!(await pinWidget().catch(() => false))) notify('widgetHelp') }} className="btn-text -ml-2 text-left"><LayoutGrid size={18} aria-hidden="true" />{t('addWidget')}</button>
@@ -95,7 +97,7 @@ const Settings = () => {
 
       <section className="px-4 pt-2">
         <p className="note">{t('sourcesText')}</p>
-        <p className="note mt-2">{t('version', { v: __APP_VERSION__ })}</p>
+        <p className="note mt-2">{t('version', { v: __APP_VERSION__, date: new Date(__BUILT_AT__).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>
       </section>
     </main>
   )

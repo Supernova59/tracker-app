@@ -11,22 +11,24 @@ import { useStore } from '../store'
 import { useT } from '../useT'
 import QuantityPanel from './QuantityPanel'
 import Sheet from './Sheet'
+import TeachSheet from './TeachSheet'
 
 // Écris ou dicte ce que tu as mangé : la phrase devient des lignes, à vérifier avant d'ajouter.
 const PhraseSheet = ({ date, today, onClose }) => {
   const { t, n, lang, quantity } = useT()
-  const { meals, customDishes, customIngredients, updateWithUndo, notify } = useStore()
+  const { meals, customDishes, customIngredients, words, updateWithUndo, notify } = useStore()
   const [text, setText] = useState('')
   const [voice, setVoice] = useState(false)
   // Corrections faites à la main, par position dans la phrase : ligne changée, ou null si retirée.
   const [fixes, setFixes] = useState({})
   const [editing, setEditing] = useState(null)
+  const [teaching, setTeaching] = useState(null)
 
   useEffect(() => {
     canListen().then(setVoice)
   }, [])
 
-  const index = useMemo(() => buildIndex(buildCatalog({ customDishes, customIngredients })), [customDishes, customIngredients])
+  const index = useMemo(() => buildIndex(buildCatalog({ customDishes, customIngredients }), words), [customDishes, customIngredients, words])
   const usual = useMemo(() => new Map(frequentSources(meals, null, 60).map(({ key, amount }) => [key, amount])), [meals])
   const { items, unknown } = useMemo(() => parsePhrase(text, index, usual), [text, index, usual])
 
@@ -128,9 +130,17 @@ const PhraseSheet = ({ date, today, onClose }) => {
             </ul>
           </section>
         ))}
-        {unknown.length > 0 && <p className="mt-4 rounded-lg bg-sunken p-3 text-sm">{t('notUnderstood', { list: unknown.join(', ') })}</p>}
+        {unknown.length > 0 && (
+          <div className="mt-4 rounded-lg bg-sunken p-3">
+            <p className="text-sm font-semibold">{t('notUnderstood')}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {unknown.map((word) => <button key={word} type="button" onClick={() => setTeaching(word)} className="btn bg-surface text-sm">{word}</button>)}
+            </div>
+          </div>
+        )}
       </div>
       {lines.length > 0 && <p className="note mt-4">{t('tellCheck')}</p>}
+      {teaching && <TeachSheet word={teaching} onClose={() => setTeaching(null)} />}
     </Sheet>
   )
 }

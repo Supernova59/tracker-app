@@ -3,8 +3,8 @@
 App Android pour noter ses repas, ses séances et son poids. Tout reste sur le téléphone : pas de compte, pas de serveur, pas de publicité.
 
 - **Repas** : la journée s'affiche comme une barre d'haltérophilie, chaque repas y charge un disque. 92 plats déjà prêts estimés par taille de portion, plats personnels, 148 aliments pesés, scan de code-barres
-- **Une phrase suffit** : « hier soir raclette et 2 verres de vin, ce midi un kebab » devient des repas chiffrés, au bon jour. Écrit ou dicté, analysé sur le téléphone, sans Internet
-- **Sport** : 50 exercices montrés par un mannequin en 3D qu'on fait tourner au doigt, muscles qui travaillent en couleur, minuteur de repos, objectif suivant, records et bilan de fin
+- **Une phrase suffit** : « hier soir raclette et 2 verres de vin, ce midi un kebab » devient des repas chiffrés, au bon jour. Écrit ou dicté, analysé sur le téléphone, sans Internet. Les mots inconnus s'apprennent en un geste
+- **Sport** : 50 exercices montrés par un mannequin en 3D qu'on fait tourner au doigt, muscles qui travaillent en couleur, mode guidé plein écran avec chrono de gainage, minuteur de repos, objectif suivant, records et bilan de fin
 - **Ton corps** : une carte 3D des muscles prêts, en récupération ou fatigués, et une séance composée sur mesure selon le temps et le matériel
 - **Évolution** : poids lissé, calories sur 14 jours, régularité, progression, et objectif calorique recalculé d'après ce que tu manges et ton poids réel
 - **Recettes** : 50 idées avec leurs apports, et une liste de courses

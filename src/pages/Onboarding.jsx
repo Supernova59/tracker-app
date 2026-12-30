@@ -8,7 +8,8 @@ import { useT } from '../useT'
 
 const ACTIVITIES = [['activity_1', 1.2], ['activity_2', 1.375], ['activity_3', 1.55], ['activity_4', 1.725]]
 const GOALS = ['lose', 'maintain', 'gain']
-const NUMBERS = [['age', 15, 100, 1], ['weight', 30, 300, 0.1], ['height', 120, 230, 1]]
+// La formule de calcul est prévue pour les adultes.
+const NUMBERS = [['age', 18, 100, 1], ['weight', 30, 300, 0.1], ['height', 120, 230, 1]]
 
 // Sert au premier lancement, puis depuis le profil pour recalculer les objectifs.
 const Onboarding = () => {

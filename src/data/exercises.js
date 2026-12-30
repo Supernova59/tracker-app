@@ -37,13 +37,25 @@ export const exercisesDB = [
   { id: 29, name: "Jumping Jacks", baseName: "Jumping Jacks", variant: null, category: "Bodyweight", muscle: "Full body", type: "Reps" },
   { id: 30, name: "Pistol Squat", baseName: "Pistol Squat", variant: null, category: "Bodyweight", muscle: "Quadriceps", type: "Reps" },
   { id: 31, name: "Pike Push-ups", baseName: "Pike Push-ups", variant: null, category: "Bodyweight", muscle: "Épaules", type: "Reps" },
-  { id: 32, name: "Chin-ups", baseName: "Tractions", variant: "Chin-ups", category: "Bodyweight", muscle: "Biceps", type: "Reps" },
-  { id: 33, name: "Pompes diamant", baseName: "Pompes", variant: "Diamant", category: "Bodyweight", muscle: "Triceps", type: "Reps" }
+  { id: 32, name: "Chin-ups", baseName: "Tractions", variant: "Chin-ups", category: "Bodyweight", muscle: "Dos", type: "Reps" },
+  { id: 33, name: "Pompes diamant", baseName: "Pompes", variant: "Diamant", category: "Bodyweight", muscle: "Triceps", type: "Reps" },
+
+  // 🏠 À la maison : haltères et banc
+  { id: 34, name: "Développé couché (Haltères)", baseName: "Développé couché", variant: "Haltères", category: "Musculation", muscle: "Pectoraux", type: "Poids" },
+  { id: 35, name: "Rowing un bras (Haltère)", baseName: "Rowing", variant: "Haltère", category: "Musculation", muscle: "Dos", type: "Poids" },
+  { id: 36, name: "Élévations latérales", baseName: "Élévations latérales", variant: null, category: "Musculation", muscle: "Épaules", type: "Poids" },
+  { id: 37, name: "Curl marteau", baseName: "Curl biceps", variant: "Marteau", category: "Musculation", muscle: "Biceps", type: "Poids" },
+  { id: 38, name: "Développé épaules (Haltères)", baseName: "Développé épaules", variant: "Haltères", category: "Musculation", muscle: "Épaules", type: "Poids" },
+  { id: 39, name: "Extension triceps au-dessus de la tête", baseName: "Extension triceps", variant: "Haltère", category: "Musculation", muscle: "Triceps", type: "Poids" },
+  { id: 40, name: "Dips sur banc", baseName: "Dips", variant: "Banc", category: "Bodyweight", muscle: "Triceps", type: "Reps" },
+  { id: 41, name: "Soulevé de terre roumain (Haltères)", baseName: "Soulevé de terre", variant: "Roumain", category: "Musculation", muscle: "Ischio", type: "Poids" },
+  { id: 42, name: "Pont fessier", baseName: "Pont fessier", variant: null, category: "Bodyweight", muscle: "Fessiers", type: "Reps" }
 ];
 
 export const ROUTINES = {
   "Push (Pecs, Épaules, Triceps)": [1, 2, 5, 7],
   "Pull (Dos, Biceps)": [3, 4, 6],
   "Legs (Jambes)": [8, 9, 10, 12, 13],
+  "Maison (Haltères et banc)": [34, 35, 38, 37, 39, 41],
   "Calisthenics": [19, 20, 21, 22, 26],
 };

@@ -39,6 +39,9 @@ const fr = {
   exerciseName: "Nom de l'exercice", addSet: '+ Série', removeSet: 'Retirer la série', newExercise: '+ Exercice', finishSession: 'Terminer la séance',
   routineSaved: 'Routine enregistrée', sessionSaved: 'Séance enregistrée', sessionEmpty: 'Remplis au moins une série avec un nom d’exercice',
   kg: 'kg', reps: 'reps', min: 'min',
+  showMove: 'Voir le geste', allMoves: 'Tous les exercices et leurs gestes', moves: 'Exercices', play: 'Lire', pause: 'Pause',
+  howTo: 'Comment faire', avoidTitle: 'À éviter', muscle: 'Muscle principal : {name}', addToSession: 'Ajouter à ma séance', exerciseAdded: 'Exercice ajouté à ta séance',
+  safety: 'Douleur vive ou inhabituelle : arrête le mouvement.',
 
   // Évolution
   bodyWeight: 'Poids (kg)', addWeight: 'Poids du jour', noWeight: 'Ajoute ton poids pour lancer la courbe.', weightSaved: 'Poids enregistré',
@@ -46,7 +49,7 @@ const fr = {
   recentSessions: 'Dernières séances', noSessions: 'Aucune séance pour le moment.', exerciseCount: '{n} exercice(s)', best: 'Meilleure série',
 
   // Recettes et courses
-  ideas: 'Idées de recettes', all: 'Toutes', noFavorites: 'Compose un repas puis touche « Garder en favori ».',
+  ideas: 'Idées de recettes', all: 'Toutes', allGroups: 'Tous', noFavorites: 'Compose un repas puis touche « Garder en favori ».',
   shoppingList: 'Liste de courses', ingredients: 'Ingrédients', preparation: 'Préparation',
   perServing: 'Par portion, estimation (la recette en fait {n})', addToDay: 'Ajouter à ma journée',
   planned: 'Prévus cette semaine', noShopping: "Tes plats favoris apparaîtront ici. Il faut qu'ils contiennent des aliments pesés.",
@@ -60,6 +63,8 @@ const fr = {
   export: 'Exporter mes données', import: 'Importer une sauvegarde',
   exportDone: 'Sauvegarde créée', exportError: "L'export a échoué",
   confirmImport: 'Remplacer les données actuelles par celles de la sauvegarde ?', importDone: 'Données importées', importError: 'Fichier de sauvegarde invalide',
+
+  sources: 'Sources', sourcesText: 'Valeurs nutritionnelles : table Ciqual 2025 (Anses), complétée par des estimations. Produits scannés : Open Food Facts.',
 
   // Premier lancement
   profileTitle: 'Ton profil', profileHelp: 'Pour calculer tes objectifs du jour', male: 'Homme', female: 'Femme',
@@ -107,12 +112,15 @@ const en = {
   exerciseName: 'Exercise name', addSet: '+ Set', removeSet: 'Remove set', newExercise: '+ Exercise', finishSession: 'Finish workout',
   routineSaved: 'Routine saved', sessionSaved: 'Workout saved', sessionEmpty: 'Fill in at least one set with an exercise name',
   kg: 'kg', reps: 'reps', min: 'min',
+  showMove: 'Show the move', allMoves: 'All exercises and how to do them', moves: 'Exercises', play: 'Play', pause: 'Pause',
+  howTo: 'How to', avoidTitle: 'Avoid', muscle: 'Main muscle: {name}', addToSession: 'Add to my workout', exerciseAdded: 'Exercise added to your workout',
+  safety: 'Sharp or unusual pain: stop the exercise.',
 
   bodyWeight: 'Weight (kg)', addWeight: "Today's weight", noWeight: 'Add your weight to start the chart.', weightSaved: 'Weight saved',
   progress: 'Progress', chooseExercise: 'Choose an exercise...', progressHelp: 'Choose an exercise to see your best set per workout.',
   recentSessions: 'Latest workouts', noSessions: 'No workout yet.', exerciseCount: '{n} exercise(s)', best: 'Best set',
 
-  ideas: 'Recipe ideas', all: 'All', noFavorites: 'Build a meal, then tap "Keep as favourite".',
+  ideas: 'Recipe ideas', all: 'All', allGroups: 'All', noFavorites: 'Build a meal, then tap "Keep as favourite".',
   shoppingList: 'Shopping list', ingredients: 'Ingredients', preparation: 'Steps',
   perServing: 'Per serving, estimate (recipe makes {n})', addToDay: 'Add to my day',
   planned: 'Planned this week', noShopping: 'Your favourite meals will show up here. They need to contain weighed foods.',
@@ -125,6 +133,7 @@ const en = {
   export: 'Export my data', import: 'Import a backup',
   exportDone: 'Backup created', exportError: 'Export failed',
   confirmImport: 'Replace the current data with the backup?', importDone: 'Data imported', importError: 'Invalid backup file',
+  sources: 'Sources', sourcesText: 'Nutrition values: Ciqual 2025 table (Anses), completed with estimates. Scanned products: Open Food Facts.',
 
   profileTitle: 'Your profile', profileHelp: 'To compute your daily goals', male: 'Male', female: 'Female',
   age: 'Age', weight: 'Weight (kg)', height: 'Height (cm)', activity: 'Activity', goal: 'Goal',
@@ -141,6 +150,7 @@ const enLabels = {
   'Plats complets': 'Main dishes', 'Viandes et poissons': 'Meat & fish', Accompagnements: 'Sides', 'Entrées et fromages': 'Starters & cheese',
   'Sur le pouce': 'Fast food', 'Petit-déj et desserts': 'Breakfast & desserts',
   Pectoraux: 'Chest', Dos: 'Back', Jambes: 'Legs', Épaules: 'Shoulders', Bras: 'Arms', Abdos: 'Abs', Cardio: 'Cardio', Mixte: 'Mixed',
+  Quadriceps: 'Quadriceps', Ischio: 'Hamstrings', Fessiers: 'Glutes', Biceps: 'Biceps', Triceps: 'Triceps', 'Full body': 'Full body',
   'Smoothies & Shakes': 'Smoothies & shakes', Plats: 'Mains', Snacks: 'Snacks', Desserts: 'Desserts',
 }
 

@@ -1,22 +1,13 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import ExerciseGuide from '../components/ExerciseGuide'
 import ExerciseInput from '../components/ExerciseInput'
 import { exercisesDB, ROUTINES } from '../data/exercises'
 import { toDateKey } from '../lib/dates'
 import { newId } from '../lib/nutrition'
-import { canonicalName, cleanExercises, cloneExercises, emptySet, findExercise, isPristine, isTimed, knownNames, lastSetsFor, newExercise } from '../lib/workout'
+import { canonicalName, cleanExercises, cloneExercises, emptySet, findExercise, GROUPS, isPristine, isTimed, knownNames, lastSetsFor, newExercise } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
-
-const GROUPS = {
-  Pectoraux: ['Pectoraux'],
-  Dos: ['Dos'],
-  Jambes: ['Quadriceps', 'Ischio', 'Mollets', 'Fessiers'],
-  Épaules: ['Épaules'],
-  Bras: ['Biceps', 'Triceps'],
-  Abdos: ['Abdos'],
-  Cardio: ['Full body'],
-  Mixte: [],
-}
 
 const templates = Object.entries(ROUTINES).map(([name, ids]) => ({
   name,
@@ -28,6 +19,7 @@ const Sport = () => {
   const { sessions, routines, workoutDraft: draft, update, notify } = useStore()
   const [group, setGroup] = useState(null)
   const [routineName, setRoutineName] = useState(null)
+  const [guide, setGuide] = useState(null)
 
   // Les exercices du groupe choisi sont proposés en premier.
   const names = useMemo(() => {
@@ -89,6 +81,9 @@ const Sport = () => {
   return (
     <main className="page">
       <h1 className="page-title">{t('navSport')}</h1>
+      <Link to="/exercises" className="card flex items-center justify-between text-sm font-bold">
+        {t('allMoves')} <span aria-hidden="true" className="text-gray-400">→</span>
+      </Link>
 
       <section className="card">
         <h2 className="card-title">{t('savedRoutines')}</h2>
@@ -148,6 +143,9 @@ const Sport = () => {
                   </div>
                   <button type="button" onClick={() => editDraft((list) => list.filter((e) => e.id !== exercise.id))} aria-label={`${t('delete')} ${exercise.name}`} className="btn-icon">✕</button>
                 </div>
+                {findExercise(exercise.name) && (
+                  <button type="button" onClick={() => setGuide(findExercise(exercise.name))} className="btn-accent mb-3 w-full py-2 text-xs">{t('showMove')}</button>
+                )}
                 <div className="space-y-2">
                   {exercise.sets.map((set, index) => (
                     <div key={index} className="flex items-center gap-2">
@@ -173,6 +171,7 @@ const Sport = () => {
           {draft.length > 0 && <button type="button" onClick={finish} className="btn-success">{t('finishSession')}</button>}
         </div>
       </section>
+      {guide && <ExerciseGuide exercise={guide} onClose={() => setGuide(null)} />}
     </main>
   )
 }

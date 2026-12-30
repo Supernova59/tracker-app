@@ -3,12 +3,12 @@
 App Android de suivi des repas, de la muscu et du poids. Tout reste sur le téléphone : pas de compte, pas de serveur.
 
 - **Repas** : plats déjà prêts estimés par taille de portion, ou aliments pesés, scannés ou en favoris
-- **Sport** : routines, séries préremplies avec la dernière séance, exercices en kg, répétitions ou minutes
+- **Sport** : routines, séries préremplies avec la dernière séance, exercices en kg, répétitions ou minutes, et un bonhomme animé qui montre 42 gestes
 - **Évolution** : courbes de poids et de progression
 - **Recettes** : 50 idées avec leurs apports, et une liste de courses depuis les favoris
 - Français et anglais, mode sombre, sauvegarde en JSON
 
-Les valeurs des plats et des recettes sont des estimations. Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), seule fonction qui utilise Internet.
+Les aliments et la plupart des plats viennent de la table [Ciqual 2025](https://ciqual.anses.fr) (Anses). Les autres plats et les recettes sont des estimations. Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), seule fonction qui utilise Internet.
 
 ## Développement
 

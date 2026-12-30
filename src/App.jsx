@@ -10,8 +10,9 @@ import Toast from './components/Toast'
 import { useStore } from './store'
 import { useT } from './useT'
 
-// Les graphiques pèsent lourd : chargés seulement à l'ouverture de l'onglet.
+// Pages chargées seulement à leur ouverture.
 const Evolution = lazy(() => import('./pages/Evolution'))
+const Exercises = lazy(() => import('./pages/Exercises'))
 
 const TABS = [
   { to: '/', icon: '🍽️', key: 'navMeals' },
@@ -89,6 +90,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Meals />} />
               <Route path="/sport" element={<Sport />} />
+              <Route path="/exercises" element={<Exercises />} />
               <Route path="/recipes" element={<Recipes />} />
               <Route path="/shopping" element={<Shopping />} />
               <Route path="/evolution" element={<Evolution />} />

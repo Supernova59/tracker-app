@@ -74,3 +74,15 @@ export const cleanExercises = (exercises) =>
   exercises
     .map((e) => ({ ...e, name: e.name.trim(), sets: e.sets.filter((s) => s.reps || s.weight || s.minutes) }))
     .filter((e) => e.name && e.sets.length > 0)
+
+// Groupes affichés, et les muscles de la base qu'ils contiennent.
+export const GROUPS = {
+  Pectoraux: ['Pectoraux'],
+  Dos: ['Dos'],
+  Jambes: ['Quadriceps', 'Ischio', 'Fessiers'],
+  Épaules: ['Épaules'],
+  Bras: ['Biceps', 'Triceps'],
+  Abdos: ['Abdos'],
+  Cardio: ['Full body'],
+  Mixte: [],
+}

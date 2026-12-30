@@ -79,6 +79,11 @@ const Settings = () => {
           </div>
         </div>
       </section>
+
+      <section className="px-1">
+        <h2 className="card-title mb-1">{t('sources')}</h2>
+        <p className="muted">{t('sourcesText')}</p>
+      </section>
     </main>
   )
 }

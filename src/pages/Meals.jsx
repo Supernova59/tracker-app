@@ -6,6 +6,7 @@ import { addDays, formatDay, toDateKey } from '../lib/dates'
 import { makeMeal, newId, sumMeals } from '../lib/nutrition'
 import { useStore } from '../store'
 import { useT } from '../useT'
+import { useToday } from '../useToday'
 
 const GLASSES = 8
 
@@ -13,6 +14,7 @@ const Meals = () => {
   const { t, lang } = useT()
   const { meals, water, goals, update, notify } = useStore()
   const [offset, setOffset] = useState(0)
+  useToday()
 
   const date = toDateKey(addDays(offset))
   const dayLabel =

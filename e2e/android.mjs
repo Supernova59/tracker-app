@@ -220,8 +220,11 @@ await sleep(2000)
 check('Bouton + du widget', Boolean(plus) && focused().includes(APP) && (await page.getByRole('dialog', { name: 'Dis ce que tu as mangé' }).isVisible()))
 if (!focused().includes(APP)) shell(`am start -n ${APP}/.MainActivity`)
 await sleep(800)
-if (await page.getByRole('dialog').count()) shell('input keyevent KEYCODE_BACK')
-await sleep(800)
+// Le premier appui peut seulement fermer le clavier.
+for (let i = 0; i < 3 && (await page.getByRole('dialog').count()); i += 1) {
+  shell('input keyevent KEYCODE_BACK')
+  await sleep(1000)
+}
 
 // Export
 await page.getByRole('link', { name: 'Profil' }).click()

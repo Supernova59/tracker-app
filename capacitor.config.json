@@ -1,5 +1,5 @@
 {
-  "appId": "com.example.app",
-  "appName": "tracker-app",
+  "appId": "fr.supernova59.tracker",
+  "appName": "Tracker",
   "webDir": "dist"
 }

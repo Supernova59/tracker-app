@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import { dishesDB } from '../src/data/dishes'
+import { ingredientsDB, FOOD_CATEGORIES } from '../src/data/ingredients'
+import { recipesDB } from '../src/data/recipes'
+import { buildShoppingList, computeGoals, makeDishLine, makeFoodLine, makeMeal, makeTotalLine, mealMoment } from '../src/lib/nutrition'
+
+const chicken = ingredientsDB.find((f) => f.name === 'Blanc de poulet')
+const egg = ingredientsDB.find((f) => f.name === 'Œuf entier')
+
+describe('lignes de repas', () => {
+  it('calcule un aliment pesé et garde son poids', () => {
+    const line = makeFoodLine(chicken, 200)
+    expect(line.calcCalories).toBe(240)
+    expect(line.grams).toBe(200)
+  })
+  it('convertit les unités en grammes', () => {
+    const line = makeFoodLine(egg, 2)
+    expect(line.grams).toBe(120)
+    expect(line.displayQty).toBe('2 œufs')
+  })
+  it('ajuste un plat à la taille de la portion', () => {
+    const dish = dishesDB.find((d) => d.id === 'lasagnes')
+    expect(makeDishLine(dish).calcCalories).toBeCloseTo(490)
+    expect(makeDishLine(dish, 2).calcCalories).toBeCloseTo(980)
+  })
+  it('additionne un repas, estimation libre comprise', () => {
+    const meal = makeMeal('Midi', '2026-01-01', [makeFoodLine(chicken, 100), makeTotalLine('Cantine', { calories: 700 })])
+    expect(meal.totals).toEqual({ calories: 820, protein: 26, carbs: 0, fat: 1.5 })
+  })
+  it('déduit le repas de l’heure', () => {
+    expect([8, 12, 16, 20, 1].map(mealMoment)).toEqual(['breakfast', 'lunch', 'snack', 'dinner', 'dinner'])
+  })
+})
+
+describe('objectifs', () => {
+  const base = { gender: 'male', age: 30, weight: 70, height: 175, activity: 1.2, goal: 'maintain' }
+  it('applique Mifflin-St Jeor', () => {
+    expect(computeGoals(base)).toEqual({ calories: 1979, protein: 140, fat: 70, carbs: 197 })
+  })
+  it('ne descend pas sous le métabolisme de base', () => {
+    expect(computeGoals({ ...base, goal: 'lose' }).calories).toBe(1649)
+  })
+  it('garde des macros cohérentes avec les calories', () => {
+    const g = computeGoals({ ...base, gender: 'female', age: 60, weight: 150, height: 155, goal: 'lose' })
+    expect(g.carbs).toBeGreaterThan(0)
+    expect(Math.abs(g.protein * 4 + g.carbs * 4 + g.fat * 9 - g.calories)).toBeLessThan(5)
+  })
+})
+
+describe('liste de courses', () => {
+  const recipes = [
+    { id: 1, ingredients: [makeFoodLine(chicken, 150), makeFoodLine(egg, 2)] },
+    { id: 2, ingredients: [makeFoodLine(chicken, 100), makeTotalLine('Cantine', { calories: 700 })] },
+  ]
+  it('fusionne les quantités et ignore les estimations', () => {
+    expect(buildShoppingList(recipes, { 1: 2, 2: 1 }).map((i) => [i.name, i.label])).toEqual([
+      ['Blanc de poulet', '400 g'],
+      ['Œuf entier', '4 œufs'],
+    ])
+  })
+})
+
+describe('données', () => {
+  const kcal = (f) => f.protein * 4 + f.carbs * 4 + f.fat * 9
+  it('a des identifiants uniques et des catégories connues', () => {
+    for (const db of [dishesDB, ingredientsDB, recipesDB]) expect(new Set(db.map((x) => x.id)).size).toBe(db.length)
+    for (const food of ingredientsDB) expect(FOOD_CATEGORIES).toContain(food.category)
+  })
+  it('a des calories cohérentes avec les macros', () => {
+    const alcohol = ['biere', 'vin']
+    for (const dish of dishesDB.filter((d) => !alcohol.includes(d.id)))
+      expect(Math.abs(kcal(dish) - dish.calories), dish.name).toBeLessThanOrEqual(Math.max(8, dish.calories * 0.08))
+  })
+  it('donne les apports de chaque recette', () => {
+    for (const recipe of recipesDB) expect(recipe.perServing.calories, recipe.name).toBeGreaterThan(0)
+  })
+})

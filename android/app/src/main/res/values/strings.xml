@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">tracker-app</string>
-    <string name="title_activity_main">tracker-app</string>
-    <string name="package_name">com.example.app</string>
-    <string name="custom_url_scheme">com.example.app</string>
+    <string name="app_name">Tracker</string>
+    <string name="title_activity_main">Tracker</string>
+    <string name="package_name">fr.supernova59.tracker</string>
+    <string name="custom_url_scheme">fr.supernova59.tracker</string>
 </resources>

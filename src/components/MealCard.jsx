@@ -1,51 +1,44 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react'
+import { useT } from '../useT'
 
-const MealCard = ({ meal, onDelete }) => {
-  const [open, setOpen] = useState(false);
-  
+const MealCard = ({ meal, onDelete, onRepeat }) => {
+  const { t } = useT()
+  const [open, setOpen] = useState(false)
+  const estimated = meal.ingredients.some((line) => line.estimated)
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
-      <div onClick={() => setOpen(!open)} className="flex items-center justify-between p-3.5 cursor-pointer">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[15px] font-bold text-[#1a1a2e]">{meal.name}</span>
-          <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
-            {Math.round(meal.totals.calories)} kcal
+    <div className="card p-0">
+      <div className="flex items-center">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-0 flex-1 p-4 text-left">
+          <span className="block truncate font-bold">{meal.name}</span>
+          <span className="mt-1 flex flex-wrap gap-x-3 text-xs font-semibold">
+            <span className="text-indigo-600 dark:text-indigo-400">
+              {estimated && '≈ '}{Math.round(meal.totals.calories)} kcal
+            </span>
+            <span className="text-emerald-700 dark:text-emerald-400">{t('proteinShort')} {Math.round(meal.totals.protein)} g</span>
+            <span className="text-amber-700 dark:text-amber-400">{t('carbsShort')} {Math.round(meal.totals.carbs)} g</span>
+            <span className="text-rose-700 dark:text-rose-400">{t('fatShort')} {Math.round(meal.totals.fat)} g</span>
           </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={(e) => { e.stopPropagation(); onDelete(meal.id); }} className="bg-transparent border-none cursor-pointer text-gray-300 text-base p-1 rounded-md">✕</button>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-gray-400 text-xs inline-block">▼</motion.span>
-        </div>
+        </button>
+        <button type="button" onClick={() => onDelete(meal)} aria-label={`${t('delete')} ${meal.name}`} className="btn-icon mr-2">✕</button>
       </div>
-      <div className="px-4 pb-2 flex gap-2">
-        <span className="text-xs text-emerald-600 font-semibold">P {Math.round(meal.totals.protein)}g</span>
-        <span className="text-xs text-amber-600 font-semibold">G {Math.round(meal.totals.carbs)}g</span>
-        <span className="text-xs text-rose-600 font-semibold">L {Math.round(meal.totals.fat)}g</span>
-      </div>
-      
-      <AnimatePresence>
-        {open && (
-          <motion.div 
-            initial={{ height: 0, opacity: 0 }} 
-            animate={{ height: 'auto', opacity: 1 }} 
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="border-t border-gray-100 py-2.5 px-4">
-              <ul className="list-none p-0 m-0 flex flex-col gap-1">
-                {meal.ingredients.map(ing => (
-                  <li key={ing.uniqueId} className="flex justify-between text-[13px] text-gray-500 py-1 border-b border-gray-50 last:border-0">
-                    <span>{ing.displayQty} {ing.name}</span><span className="font-semibold text-gray-700">{Math.round(ing.calcCalories)} kcal</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="border-t border-gray-100 px-4 py-3 dark:border-slate-800">
+          <ul className="space-y-1.5">
+            {meal.ingredients.map((line) => (
+              <li key={line.uniqueId} className="flex justify-between gap-3 text-sm">
+                <span className="text-gray-600 dark:text-slate-300">{line.name} <span className="muted">{line.displayQty}</span></span>
+                <span className="shrink-0 font-semibold">{Math.round(line.calcCalories)} kcal</span>
+              </li>
+            ))}
+          </ul>
+          {onRepeat && (
+            <button type="button" onClick={() => onRepeat(meal)} className="btn-accent mt-3 w-full py-2">{t('repeatToday')}</button>
+          )}
+        </div>
+      )}
     </div>
-  );
-};
+  )
+}
 
-export default MealCard;
+export default MealCard

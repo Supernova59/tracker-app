@@ -19,14 +19,25 @@ const write = (fails) => {
   }
 }
 
+// Un seul comptage à la fois, même si deux scènes s'ouvrent ensemble.
+let opening = null
+
+const settle = () => {
+  if (!opening) return
+  clearTimeout(opening)
+  opening = null
+  write(0)
+}
+// Quitter la page n'est pas un plantage : dans ce cas, le navigateur prévient avant.
+window.addEventListener('pagehide', settle)
+document.addEventListener('visibilitychange', () => document.hidden && settle())
+
 // À appeler juste avant d'ouvrir la 3D. Renvoie de quoi signaler une fermeture normale.
 export const guard3d = () => {
+  if (opening) return settle
   const fails = read()
   if (fails >= 2) throw new Error('3D désactivée après des plantages')
   write(fails + 1)
-  const timer = setTimeout(() => write(0), SETTLED_MS)
-  return () => {
-    clearTimeout(timer)
-    write(0)
-  }
+  opening = setTimeout(settle, SETTLED_MS)
+  return settle
 }

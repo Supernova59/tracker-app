@@ -118,9 +118,11 @@ const layout = await page.evaluate(() => {
   const nav = document.querySelector('nav').getBoundingClientRect()
   const title = document.querySelector('h1').getBoundingClientRect()
   const css = getComputedStyle(document.documentElement)
-  return { height: innerHeight, navBottom: nav.bottom, titleTop: title.top + scrollY, top: css.getPropertyValue('--safe-area-inset-top'), bottom: css.getPropertyValue('--safe-area-inset-bottom') }
+  // Place perdue sous les onglets : la marge d'Android ne doit pas être comptée deux fois.
+  const gap = nav.bottom - document.querySelector('nav a').getBoundingClientRect().bottom
+  return { gap, height: innerHeight, navBottom: nav.bottom, titleTop: title.top + scrollY, top: css.getPropertyValue('--safe-area-inset-top'), bottom: css.getPropertyValue('--safe-area-inset-bottom') }
 })
-check('Marges des barres système', layout.navBottom <= layout.height + 1 && layout.titleTop >= parseFloat(layout.top || 0), JSON.stringify(layout))
+check('Marges des barres système', layout.gap < 4 && layout.navBottom <= layout.height + 1 && layout.titleTop >= parseFloat(layout.top || 0) && layout.titleTop < 40, `${JSON.stringify(layout)} WebView ${/versionName=(\S+)/.exec(shell('dumpsys package com.google.android.webview'))?.[1]}`)
 
 // Caméra
 await button(page, 'Ajouter au goûter').click()
@@ -196,7 +198,7 @@ if (await button(page, 'Terminer quand même').count()) await button(page, 'Term
 await sleep(1500)
 shot('7-bilan')
 await button(page, 'Fermer').last().click()
-const body = page.locator('canvas')
+const body = page.locator('canvas').last()
 await body.waitFor()
 await body.scrollIntoViewIfNeeded()
 await sleep(4000)

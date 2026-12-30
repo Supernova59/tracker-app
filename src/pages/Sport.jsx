@@ -1,5 +1,5 @@
 import { ChevronRight, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActiveWorkout from '../components/ActiveWorkout'
 import BodyBand from '../components/BodyBand'
@@ -13,20 +13,32 @@ import { useStore } from '../store'
 import { useT } from '../useT'
 import { useToday } from '../useToday'
 
+const Figure3D = lazy(() => import('../components/Figure3D'))
+const PREVIEW_MS = 5000
+
 // Le bonhomme enchaîne les exercices de la séance proposée.
 const RoutinePreview = ({ exercises }) => {
+  const { t } = useT()
   const known = exercises.map((e) => findExercise(e.name)).filter(Boolean)
+  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [index, setIndex] = useState(0)
+  const [flat, setFlat] = useState(false)
+  const fail = useCallback(() => setFlat(true), [])
   useEffect(() => {
-    if (known.length < 2) return
-    const timer = setInterval(() => setIndex((i) => i + 1), 3200)
+    if (known.length < 2 || still) return
+    const timer = setInterval(() => setIndex((i) => i + 1), PREVIEW_MS)
     return () => clearInterval(timer)
-  }, [known.length])
+  }, [known.length, still])
   if (known.length === 0) return null
   const current = known[index % known.length]
+  const drawing = <div className="mx-auto aspect-[5/4] max-h-[34dvh] max-w-full"><LiveFigure key={current.id} move={MOVES[current.id]} /></div>
   return (
-    <figure className="mx-auto max-w-[17rem]">
-      <LiveFigure key={current.id} move={MOVES[current.id]} />
+    <figure>
+      {flat ? drawing : (
+        <Suspense fallback={drawing}>
+          <Figure3D move={MOVES[current.id]} id={current.id} playing={!still} label={t('turnFigure', { name: current.name })} onFail={fail} />
+        </Suspense>
+      )}
       <figcaption className="note mt-1 text-center">{current.name}</figcaption>
     </figure>
   )

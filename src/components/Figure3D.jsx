@@ -30,13 +30,15 @@ const frameOf = (move) => {
 
 const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
   const holder = useRef(null)
-  const state = useRef({ t: 0, speed, playing })
+  const scene = useRef(null)
+  const state = useRef({ t: 0, speed, playing, move })
   const orbit = useOrbit(move.view === 'front' ? 1.05 : 0.55)
 
   useEffect(() => {
     Object.assign(state.current, { speed, playing })
   }, [speed, playing])
 
+  // La scène et le corps, une seule fois.
   useEffect(() => {
     const palette = readPalette()
     let stage
@@ -47,24 +49,38 @@ const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
       return
     }
     const body = createMannequin(palette)
-    const gear = createGear(move, palette)
-    stage.scene.add(body.root, gear.root)
-    Object.assign(stage.view, frameOf(move))
-    const [main, helpers] = TRAINS[id] ?? NOTHING
-    body.paint((muscle) => (main.includes(muscle) ? palette.main : helpers.includes(muscle) ? palette.helper : null))
+    stage.scene.add(body.root)
+    scene.current = { stage, body, palette, gear: null }
     const stop = stage.run((seconds) => {
       const s = state.current
-      if (s.playing) s.t = (s.t + (seconds * s.speed) / (move.duration ?? 3.2)) % 1
-      const pose = pose3d(move, s.t)
+      if (s.playing) s.t = (s.t + (seconds * s.speed) / (s.move.duration ?? 3.2)) % 1
+      const pose = pose3d(s.move, s.t)
       body.update(pose)
-      gear.update(pose, s.t)
+      scene.current.gear?.update(pose, s.t)
       stage.view.angle = orbit.step(s.playing ? seconds : 0)
     })
     return () => {
       stop()
+      scene.current = null
       body.dispose()
-      gear.dispose()
       stage.dispose()
+    }
+  }, [onFail, orbit])
+
+  // Le geste, son matériel et ses couleurs : changent sans rouvrir la 3D.
+  useEffect(() => {
+    if (!scene.current) return
+    const { stage, body, palette } = scene.current
+    const gear = createGear(move, palette)
+    stage.scene.add(gear.root)
+    scene.current.gear = gear
+    Object.assign(state.current, { move, t: 0 })
+    Object.assign(stage.view, frameOf(move))
+    const [main, helpers] = TRAINS[id] ?? NOTHING
+    body.paint((muscle) => (main.includes(muscle) ? palette.main : helpers.includes(muscle) ? palette.helper : null))
+    return () => {
+      stage.scene.remove(gear.root)
+      gear.dispose()
     }
   }, [move, id, onFail, orbit])
 

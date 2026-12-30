@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const TURN = Math.PI * 2
 
@@ -59,4 +59,5 @@ const createOrbit = (start) => {
   }
 }
 
-export const useOrbit = (start) => useMemo(() => createOrbit(start), [start])
+// L'angle de départ ne compte qu'à l'ouverture : changer de geste garde l'angle choisi.
+export const useOrbit = (start) => useState(() => createOrbit(start))[0]

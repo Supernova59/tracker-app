@@ -95,9 +95,12 @@ export const createStage = (container, palette) => {
     let frame = 0
     let last = 0
     const tick = (now) => {
-      step(Math.min(0.1, (now - last) / 1000))
+      // Derrière une fenêtre ouverte, la scène se fige : inutile d'user la batterie.
+      if (!canvas.closest('[inert]')) {
+        step(Math.min(0.1, (now - last) / 1000))
+        render()
+      }
       last = now
-      render()
       frame = requestAnimationFrame(tick)
     }
     const start = () => {

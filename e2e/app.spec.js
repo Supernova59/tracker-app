@@ -348,7 +348,7 @@ test('phrase : plusieurs repas d’un coup, correction, annulation', async ({ pa
 test('corps et séance sur mesure', async ({ page }) => {
   await start(page)
   await tab(page, 'Sport')
-  await expect(page.locator('canvas')).toBeVisible()
+  await expect(page.locator('canvas').last()).toBeVisible()
   await button(page, /^Quadriceps/).click()
   await expect(page.getByRole('status').filter({ hasText: 'Quadriceps' })).toContainText('séries sur 7 jours')
   await button(page, 'Composer une séance pour moi').click()

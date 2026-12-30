@@ -48,18 +48,18 @@ const Meals = () => {
 
       <section className="band">
         <div className="flex items-end justify-between gap-3">
-          <p>
-            <span className="wide text-[2.6rem] leading-none">{n(totals.calories)}</span>
-            <span className="ml-1.5 text-muted">{t('ofGoal', { goal: n(goals.calories) })}</span>
+          <p className="wide text-[2.6rem] leading-none">{n(totals.calories)}</p>
+          <p className="text-right text-sm leading-snug">
+            <span className="block font-bold">{left >= 0 ? t('left', { n: n(left) }) : t('over', { n: n(-left) })}</span>
+            <span className="text-muted">{t('ofGoal', { goal: n(goals.calories) })}</span>
           </p>
-          <p className="pb-0.5 text-right text-sm font-semibold">{left >= 0 ? t('left', { n: n(left) }) : t('over', { n: n(-left) })}</p>
         </div>
         <div className="mt-3"><Barbell calories={calories} goal={goals.calories} /></div>
         <dl className="mt-3 grid grid-cols-3 gap-4">
           {['protein', 'carbs', 'fat'].map((key) => (
             <div key={key}>
               <dt className="note">{t(key)}</dt>
-              <dd className="num text-[15px]">{n(totals[key])}<span className="font-normal text-muted"> / {n(goals[key])} g</span></dd>
+              <dd className="num whitespace-nowrap text-[15px] max-[359px]:text-[13px]">{n(totals[key])}<span className="font-normal text-muted"> / {n(goals[key])} g</span></dd>
               <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
                 <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${goals[key] > 0 ? Math.min(100, (totals[key] / goals[key]) * 100) : 0}%` }} />
               </div>

@@ -37,6 +37,7 @@ const LineChart = ({ points, unit, label, trend }) => {
         <span className="wide text-2xl">{n(shown.value, 1)} <span className="text-sm">{unit}</span></span>
         <span className="note">{formatDay(shown.date, lang, { day: 'numeric', month: 'long' })}</span>
       </figcaption>
+      {points.length > 1 && (
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={id} onPointerDown={select} onPointerMove={(e) => e.buttons && select(e)} className="w-full touch-pan-y select-none">
         <title id={id}>{`${label} : ${points.map((p) => `${formatDay(p.date, lang)} ${n(p.value, 1)} ${unit}`).join(', ')}`}</title>
         {ticks.map((tick) => (
@@ -45,18 +46,15 @@ const LineChart = ({ points, unit, label, trend }) => {
             <text x={PAD.left - 7} y={py(tick) + 4} textAnchor="end" fontSize="11.5" className="fill-muted">{n(tick, 1)}</text>
           </g>
         ))}
-        {points.length > 1 && (
-          <>
-            <text x={PAD.left} y={H - 5} fontSize="11.5" className="fill-muted">{formatDay(points[0].date, lang)}</text>
-            <text x={W - PAD.right} y={H - 5} textAnchor="end" fontSize="11.5" className="fill-muted">{formatDay(points.at(-1).date, lang)}</text>
-          </>
-        )}
+        <text x={PAD.left} y={H - 5} fontSize="11.5" className="fill-muted">{formatDay(points[0].date, lang)}</text>
+        <text x={W - PAD.right} y={H - 5} textAnchor="end" fontSize="11.5" className="fill-muted">{formatDay(points.at(-1).date, lang)}</text>
         {trend && <polyline points={trend.map((p) => `${px(p.date)},${py(p.value)}`).join(' ')} fill="none" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" className="stroke-ink" />}
-        {!trend && points.length > 1 && <polyline points={points.map((p) => `${px(p.date)},${py(p.value)}`).join(' ')} fill="none" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" className="stroke-ink" />}
+        {!trend && <polyline points={points.map((p) => `${px(p.date)},${py(p.value)}`).join(' ')} fill="none" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" className="stroke-ink" />}
         {points.map((p) => (
           <circle key={p.date} cx={px(p.date)} cy={py(p.value)} r={p === shown ? 5.5 : 3.2} className={p === shown ? 'fill-plate-red' : trend ? 'fill-far' : 'fill-ink'} />
         ))}
       </svg>
+      )}
     </figure>
   )
 }

@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: '*.spec.js',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {
     ...devices['Pixel 7'],
     baseURL: 'http://localhost:4173',

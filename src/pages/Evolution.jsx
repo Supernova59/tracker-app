@@ -90,15 +90,19 @@ const Evolution = () => {
 
       <WeekReport />
 
-      <section className="band">
-        <h2 className="band-title mb-3">{t('calories14')}</h2>
-        <CalorieBars caloriesOn={(day) => byDay.get(day) ?? 0} goal={goals.calories} today={today} />
-      </section>
+      {meals.length > 0 && (
+        <section className="band">
+          <h2 className="band-title mb-3">{t('calories14')}</h2>
+          <CalorieBars caloriesOn={(day) => byDay.get(day) ?? 0} goal={goals.calories} today={today} />
+        </section>
+      )}
 
-      <section className="band">
-        <h2 className="band-title mb-3">{t('regularity')}</h2>
-        <ActivityGrid sessions={sessions} today={today} />
-      </section>
+      {sessions.length > 0 && (
+        <section className="band">
+          <h2 className="band-title mb-3">{t('regularity')}</h2>
+          <ActivityGrid sessions={sessions} today={today} />
+        </section>
+      )}
 
       {progress && (
         <section className="band">

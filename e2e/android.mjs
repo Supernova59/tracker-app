@@ -21,10 +21,16 @@ const until = async (check, seconds = 15) => {
 }
 
 let failures = 0
+const results = []
 const check = (name, ok, detail = '') => {
   if (!ok) failures += 1
-  const level = ok ? 'notice' : 'error'
-  console.log(process.env.CI ? `::${level} title=${ok ? 'OK' : 'ÉCHEC'}::${name} ${detail}` : `${ok ? 'OK   ' : 'ÉCHEC'} ${name} ${detail}`)
+  results.push(`${ok ? 'OK   ' : 'ÉCHEC'} ${name} ${detail}`)
+  console.log(results.at(-1))
+}
+// GitHub limite le nombre d'annotations : un seul résumé.
+const finish = () => {
+  if (process.env.CI) console.log(`::${failures ? 'error' : 'notice'} title=Essai sur Android::${results.join('%0A')}`)
+  process.exit(failures ? 1 : 0)
 }
 const shot = (name) => writeFileSync(`${shots}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }))
 const focused = () => shell('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity).*/)?.[0] ?? ''
@@ -59,7 +65,7 @@ const open = async () => {
 process.on('uncaughtException', (error) => {
   shot('0-blocage')
   check('Essai interrompu', false, String(error.stack).replace(/\s+/g, ' ').slice(0, 700))
-  process.exit(1)
+  finish()
 })
 const button = (page, name, options) => page.getByRole('button', { name, ...options })
 
@@ -87,7 +93,7 @@ const layout = await page.evaluate(() => {
   const nav = document.querySelector('nav').getBoundingClientRect()
   const title = document.querySelector('h1').getBoundingClientRect()
   const css = getComputedStyle(document.documentElement)
-  return { height: innerHeight, navBottom: nav.bottom, titleTop: title.top, top: css.getPropertyValue('--safe-area-inset-top'), bottom: css.getPropertyValue('--safe-area-inset-bottom') }
+  return { height: innerHeight, navBottom: nav.bottom, titleTop: title.top + scrollY, top: css.getPropertyValue('--safe-area-inset-top'), bottom: css.getPropertyValue('--safe-area-inset-bottom') }
 })
 check('Marges des barres système', layout.navBottom <= layout.height + 1 && layout.titleTop >= parseFloat(layout.top || 0), JSON.stringify(layout))
 
@@ -123,7 +129,7 @@ shell('cmd statusbar expand-notifications')
 await sleep(1500)
 shot('6-notification')
 shell('cmd statusbar collapse')
-check('Notification de fin de repos, app en arrière-plan', notified, `quittée : ${away}, trop tôt : ${early}`)
+check('Notification de fin de repos, app en arrière-plan', notified, notified ? '' : `quittée : ${away}, trop tôt : ${early}, ${adb('logcat', '-d').split('\n').filter((l) => /LocalNotif|Capacitor.*LN|TimedNotif/.test(l)).slice(-6).join(' | ').slice(0, 900)}`)
 
 // Copie automatique
 const AUTO = '/sdcard/Documents/Tracker/sauvegarde-auto.json'
@@ -142,7 +148,7 @@ shell(`am force-stop ${APP}`)
 await sleep(1000)
 page = await open()
 await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
-check('Données gardées après fermeture', (await page.getByRole('region', { name: 'Déjeuner' }).textContent()).includes('Lasagnes'))
+check('Données gardées après fermeture', (await page.getByRole('region', { name: 'Déjeuner', exact: true }).textContent()).includes('Lasagnes'))
 await page.getByRole('link', { name: /Sport/ }).click()
 check('Séance en cours retrouvée', await button(page, 'Terminer', { exact: true }).isVisible().catch(() => false) || (await button(page, 'Terminer', { exact: true }).waitFor().then(() => true, () => false)))
 
@@ -158,13 +164,30 @@ check("Export ouvre le menu de partage d'Android", shared, focused().slice(0, 12
 shell('input keyevent KEYCODE_BACK')
 await sleep(1000)
 
+// Couleur d'un point de l'écran, de 0 (noir) à 255 (blanc).
+const lightness = (x, y) => {
+  const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 64 * 1024 * 1024 })
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)]
+  const at = raw.length - width * height * 4 + (Math.round(y * height) * width + Math.round(x * width)) * 4
+  return Math.round((raw[at] + raw[at + 1] + raw[at + 2]) / 3)
+}
+
+// Thème choisi dans l'app, différent de celui du téléphone
+await button(page, 'Sombre', { exact: true }).click()
+await sleep(2000)
+shot('8-sombre-choisi')
+check("Barres système assorties au thème choisi dans l'app", lightness(0.35, 0.01) < 60 && lightness(0.1, 0.995) < 60, `haut ${lightness(0.35, 0.01)}, bas ${lightness(0.1, 0.995)}`)
+await button(page, 'Auto', { exact: true }).click()
+await sleep(1500)
+check('Retour au thème du téléphone', lightness(0.35, 0.01) > 180 && !(await page.evaluate(() => document.documentElement.classList.contains('dark'))), `haut ${lightness(0.35, 0.01)}`)
+
 // Thème sombre du téléphone
 shell('cmd uimode night yes')
 await sleep(1500)
 await page.getByRole('link', { name: 'Repas' }).click()
 await sleep(600)
 shot('9-sombre')
-check('Suit le thème sombre du téléphone', await page.evaluate(() => document.documentElement.classList.contains('dark')))
+check('Suit le thème sombre du téléphone', await page.evaluate(() => document.documentElement.classList.contains('dark')) && lightness(0.35, 0.01) < 60, `haut ${lightness(0.35, 0.01)}`)
 shell('cmd uimode night no')
 
 const crashes = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(APP))
@@ -174,4 +197,4 @@ adb('uninstall', APP)
 check('La sauvegarde automatique survit à la désinstallation', readAuto() !== null)
 
 await device.close()
-process.exit(failures ? 1 : 0)
+finish()

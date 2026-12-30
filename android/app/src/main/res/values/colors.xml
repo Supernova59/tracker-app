@@ -4,4 +4,5 @@
     <color name="colorPrimaryDark">#1C58C9</color>
     <color name="colorAccent">#1C58C9</color>
     <color name="window">#E9ECF0</color>
+    <bool name="light_bars">true</bool>
 </resources>

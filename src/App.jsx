@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import RestTimer from './components/RestTimer'
 import Toast from './components/Toast'
-import { setBarsStyle } from './lib/native'
+import { followTheme } from './lib/native'
 import Meals from './pages/Meals'
 import Onboarding from './pages/Onboarding'
 import { useSheets } from './sheets'
@@ -62,17 +62,12 @@ const Message = ({ children }) => <p className="flex min-h-screen items-center j
 // Applique le thème, en suivant le téléphone en mode automatique.
 const useTheme = () => {
   const theme = useStore((s) => s.theme)
-  useEffect(() => {
-    const system = window.matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => {
-      const dark = theme === 'dark' || (theme === 'auto' && system.matches)
-      document.documentElement.classList.toggle('dark', dark)
-      setBarsStyle(dark)
-    }
-    apply()
-    system.addEventListener('change', apply)
-    return () => system.removeEventListener('change', apply)
-  }, [theme])
+  useEffect(
+    () => followTheme(theme, (systemDark) => {
+      document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && systemDark))
+    }),
+    [theme],
+  )
 }
 
 const App = () => {

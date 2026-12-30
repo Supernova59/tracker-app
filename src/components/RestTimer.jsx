@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatClock } from '../lib/dates'
-import { scheduleRestAlert } from '../lib/native'
+import { isAway, scheduleRestAlert } from '../lib/native'
 import { useStore } from '../store'
 import { useT } from '../useT'
 
@@ -33,9 +33,10 @@ const Countdown = ({ endsAt, total }) => {
     const timer = setInterval(() => {
       const seconds = (endsAt - Date.now()) / 1000
       setLeft(seconds)
-      if (seconds > 0) return
+      // App en arrière-plan : la notification prévient. L'arrêter ici l'annulerait.
+      if (seconds > 0 || isAway()) return
       stopRest()
-      // Fini depuis un moment (écran éteint) : la notification a déjà prévenu.
+      // Fini depuis un moment : la notification a déjà prévenu.
       if (seconds < -3) return
       navigator.vibrate?.([300, 150, 300])
       notify('restOver')

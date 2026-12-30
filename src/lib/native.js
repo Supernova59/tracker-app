@@ -1,13 +1,38 @@
 import { App } from '@capacitor/app'
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 // Tout ce qui parle au téléphone. Sur le web, ces fonctions ne font rien.
 export const isNative = Capacitor.isNativePlatform()
 
-export const setBarsStyle = (dark) => {
-  if (isNative) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+// L'app est-elle en arrière-plan, ou l'écran éteint ?
+let paused = false
+if (isNative) {
+  App.addListener('pause', () => { paused = true })
+  App.addListener('resume', () => { paused = false })
+}
+export const isAway = () => paused || document.hidden
+
+// --- Thème : prévient Android du choix, et l'app quand le téléphone passe en sombre ou en clair.
+const NightMode = registerPlugin('NightMode')
+
+export const followTheme = (theme, onSystem) => {
+  const system = window.matchMedia('(prefers-color-scheme: dark)')
+  onSystem(system.matches)
+  if (!isNative) {
+    const change = () => onSystem(system.matches)
+    system.addEventListener('change', change)
+    return () => system.removeEventListener('change', change)
+  }
+  let following = true
+  const receive = ({ dark }) => following && onSystem(dark)
+  const listener = NightMode.addListener('change', receive)
+  NightMode.set({ theme }).then(receive, () => {})
+  return () => {
+    following = false
+    listener.then((handle) => handle.remove())
+  }
 }
 
 // --- Bouton retour : ferme d'abord la fenêtre du dessus, puis revient en arrière.

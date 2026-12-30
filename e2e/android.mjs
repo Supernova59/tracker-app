@@ -35,7 +35,8 @@ const finish = () => {
 const shot = (name) => writeFileSync(`${shots}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }))
 const focused = () => shell('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity).*/)?.[0] ?? ''
 
-shell('settings put global window_animation_scale 1')
+// L'accueil d'un émulateur lent peut se bloquer et cacher l'app sous une alerte.
+shell('settings put global hide_error_dialogs 1')
 try {
   adb('uninstall', APP)
 } catch {
@@ -204,8 +205,8 @@ shell('input keyevent KEYCODE_HOME')
 await until(() => copies().length > 1, 10)
 check('Copies gardées et nouvelles copies possibles après réinstallation', String(copies()) === '1,0', `repas par copie : ${copies()}`)
 
-const crashes = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(APP))
-check('Aucun plantage', crashes.length === 0, crashes.slice(0, 3).join(' | '))
+const crashes = adb('logcat', '-d', '-b', 'crash,system').split('\n').filter((l) => l.includes(`ANR in ${APP}`) || l.includes(`Process: ${APP}`))
+check('Aucun plantage ni blocage', crashes.length === 0, crashes.slice(0, 3).join(' | '))
 
 adb('uninstall', APP)
 

@@ -132,16 +132,16 @@ shell('cmd statusbar collapse')
 check('Notification de fin de repos, app en arrière-plan', notified, notified ? '' : `quittée : ${away}, trop tôt : ${early}, ${adb('logcat', '-d').split('\n').filter((l) => /LocalNotif|Capacitor.*LN|TimedNotif/.test(l)).slice(-6).join(' | ').slice(0, 900)}`)
 
 // Copie automatique
-const AUTO = '/sdcard/Documents/Tracker/sauvegarde-auto.json'
-const readAuto = () => {
+const FOLDER = '/sdcard/Documents/Tracker'
+const copies = () => {
   try {
-    return JSON.parse(shell(`cat ${AUTO}`))
+    return shell(`ls ${FOLDER}`).split('\n').filter(Boolean).sort().map((name) => JSON.parse(shell(`cat ${FOLDER}/${name.trim()}`)).data.meals.length)
   } catch {
-    return null
+    return []
   }
 }
-await until(() => readAuto() !== null, 10)
-check('Sauvegarde automatique en quittant', readAuto()?.data?.meals?.length === 1)
+await until(() => copies().length > 0, 10)
+check('Sauvegarde automatique en quittant', String(copies()) === '1', `repas par copie : ${copies()}`)
 
 // Fermeture complète, puis réouverture
 shell(`am force-stop ${APP}`)
@@ -190,11 +190,24 @@ shot('9-sombre')
 check('Suit le thème sombre du téléphone', await page.evaluate(() => document.documentElement.classList.contains('dark')) && lightness(0.35, 0.01) < 60, `haut ${lightness(0.35, 0.01)}`)
 shell('cmd uimode night no')
 
+// Réinstallation : l'ancienne copie reste, la nouvelle s'écrit à côté.
+adb('uninstall', APP)
+adb('install', '-r', apk)
+page = await open()
+await page.getByLabel('Âge').fill('30')
+await page.getByLabel('Poids (kg)').fill('70')
+await page.getByLabel('Taille (cm)').fill('178')
+await button(page, 'Commencer').click()
+await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
+await sleep(500)
+shell('input keyevent KEYCODE_HOME')
+await until(() => copies().length > 1, 10)
+check('Copies gardées et nouvelles copies possibles après réinstallation', String(copies()) === '1,0', `repas par copie : ${copies()}`)
+
 const crashes = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(APP))
 check('Aucun plantage', crashes.length === 0, crashes.slice(0, 3).join(' | '))
 
 adb('uninstall', APP)
-check('La sauvegarde automatique survit à la désinstallation', readAuto() !== null)
 
 await device.close()
 finish()

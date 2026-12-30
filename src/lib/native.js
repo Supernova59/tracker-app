@@ -76,11 +76,25 @@ export const cancelRestAlert = () => {
 }
 
 // --- Sauvegarde automatique dans Documents : ce dossier survit à la désinstallation.
-export const AUTO_BACKUP = 'Tracker/sauvegarde-auto.json'
+// Un fichier par installation : Android interdit de réécrire celui d'une installation
+// précédente, et l'écraser ferait perdre la seule copie des anciennes données.
+const BACKUP_KEY = 'tracker_backup_file'
+const newBackupPath = () => `Tracker/sauvegarde-auto-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.json`
 
 export const writeAutoBackup = async (text) => {
   if (!isNative) return false
-  await Filesystem.writeFile({ path: AUTO_BACKUP, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true })
+  const write = async (path) => {
+    await Filesystem.writeFile({ path, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true })
+    localStorage.setItem(BACKUP_KEY, path)
+  }
+  const known = localStorage.getItem(BACKUP_KEY)
+  try {
+    await write(known ?? newBackupPath())
+  } catch (error) {
+    // Fichier devenu inaccessible, par exemple après une restauration du téléphone.
+    if (!known) throw error
+    await write(newBackupPath())
+  }
   return true
 }
 

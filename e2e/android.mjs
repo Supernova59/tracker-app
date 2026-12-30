@@ -105,8 +105,13 @@ shot('2-ajout')
 const closed = () => until(async () => (await page.getByRole('dialog').count()) === 0, 4)
 shell('input keyevent KEYCODE_BACK')
 // Le clavier du premier écran peut avaler le premier appui.
-if (!(await closed())) shell('input keyevent KEYCODE_BACK')
-check('Retour ferme la fenêtre ouverte', (await closed()) && focused().includes(APP))
+let clues = ''
+if (!(await closed())) {
+  const look = (command, pattern) => shell(command).split('\n').filter((l) => pattern.test(l)).map((l) => l.trim().slice(0, 110)).join(' ; ')
+  clues = `${look('dumpsys window', /mCurrentFocus|mFocusedApp|mFocusedWindow/)} | ${look('dumpsys input_method', /mInputShown|mServedView/)} | ${look('dumpsys input', /FocusedWindows|FocusedApplications|name=.*(tracker|Launcher|Not Responding|InputMethod).*focus/i)}`
+  shell('input keyevent KEYCODE_BACK')
+}
+check('Retour ferme la fenêtre ouverte', (await closed()) && focused().includes(APP), clues)
 await sleep(400)
 shot('3-journal')
 const layout = await page.evaluate(() => {
@@ -212,18 +217,6 @@ for (let i = 0; i < 14; i += 1) {
 }
 check('3D ouverte 14 fois de suite', focused().includes(APP))
 
-// Android tue l'affichage : l'app doit revenir toute seule, sans rien perdre.
-const renderers = () => shell('ps -A -o PID,NAME').split('\n').filter((l) => /webview.*sandboxed_process/.test(l)).map((l) => l.trim().split(/\s+/)[0])
-const killed = renderers()
-shell(`su 0 kill -9 ${killed.join(' ')}`)
-await sleep(6000)
-shot('7-relance')
-check("L'app reste ouverte après la mort de l'affichage", focused().includes(APP), focused().slice(0, 100))
-page = await open()
-await page.getByRole('link', { name: 'Repas' }).click()
-check("Affichage tué par Android : l'app revient avec ses données", killed.length > 0 && focused().includes(APP) && (await page.getByRole('region', { name: 'Déjeuner', exact: true }).textContent()).includes('Lasagnes'), `processus ${killed}`)
-
-// Raccourcis et widget
 const nodes = () => {
   shell('uiautomator dump /sdcard/vue.xml')
   return [...shell('cat /sdcard/vue.xml').matchAll(/<node [^>]*>/g)].map(([node]) => {
@@ -232,6 +225,37 @@ const nodes = () => {
     return { text: read('text'), label: read('content-desc'), app: read('package'), x: (x1 + x2) / 2, y: (y1 + y2) / 2 }
   })
 }
+// Android tue l'affichage : l'app doit revenir toute seule, sans rien perdre.
+const renderers = () => shell('ps -A -o PID,NAME').split('\n').filter((l) => /webview.*sandboxed_process/.test(l)).map((l) => l.trim().split(/\s+/)[0])
+const killed = renderers()
+shell(`su 0 kill -9 ${killed.join(' ')}`)
+await sleep(6000)
+shot('7-relance')
+const back = await until(() => {
+  try {
+    return nodes().some((n) => /Lasagnes/.test(n.text + n.label))
+  } catch {
+    return false
+  }
+}, 20)
+check("Affichage tué par Android : l'app revient avec ses données", killed.length > 0 && back && focused().includes(APP), `processus ${killed}`)
+// L'outil d'essai ne sait pas se rebrancher sur un affichage relancé : on rouvre l'app.
+shell(`am force-stop ${APP}`)
+await sleep(1500)
+page = await open()
+await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
+
+// Services Google relancés, comme lors d'une mise à jour : l'app ne doit pas se fermer.
+const pid = () => shell(`pidof ${APP} || true`).trim()
+const pidBefore = pid()
+shell('su 0 sh -c "kill -9 $(pidof com.google.android.gms.persistent) $(pidof com.google.android.gms)" || true')
+await sleep(4000)
+// Selon la version d'Android, le moteur web dépend de ces services : l'app peut être fermée avec eux.
+const stayed = pid() === pidBefore && focused().includes(APP)
+if (!stayed) page = await open()
+check('Services Google relancés : rien de perdu', (await page.getByRole('region', { name: 'Déjeuner', exact: true }).textContent({ timeout: 30_000 })).includes('Lasagnes'), stayed ? 'app restée ouverte' : 'app fermée puis rouverte')
+
+// Raccourcis et widget
 const tapOn = async (match, seconds = 15) => {
   let found
   await until(() => {

@@ -101,3 +101,29 @@ export const writeAutoBackup = async (text) => {
 export const onLeave = (callback) => {
   if (isNative) App.addListener('pause', callback)
 }
+
+// --- Dictée du téléphone : ouvre la fenêtre de reconnaissance vocale d'Android.
+const Speech = registerPlugin('Speech')
+export const canListen = async () => {
+  if (!isNative) return false
+  try {
+    return (await Speech.available()).available
+  } catch {
+    return false
+  }
+}
+export const listen = async () => (await Speech.listen()).text ?? ''
+
+// --- Écran d'accueil : widget du jour, et raccourcis qui ouvrent un écran précis.
+const Home = registerPlugin('Home')
+export const updateWidget = (data) => {
+  if (isNative) Home.update(data).catch(() => {})
+}
+export const pinWidget = async () => (await Home.pin()).asked
+export const onOpenTarget = (callback) => {
+  if (!isNative) return () => {}
+  const receive = ({ target }) => target && callback(target)
+  const listener = Home.addListener('open', receive)
+  Home.takeTarget().then(receive, () => {})
+  return () => listener.then((handle) => handle.remove())
+}

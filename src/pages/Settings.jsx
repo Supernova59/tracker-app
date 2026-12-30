@@ -1,9 +1,10 @@
+import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ImportButton from '../components/ImportButton'
 import { buildBackup } from '../lib/backup'
 import { formatDay, toDateKey } from '../lib/dates'
-import { isNative } from '../lib/native'
+import { isNative, pinWidget } from '../lib/native'
 import { saveTextFile } from '../lib/saveFile'
 import { useStore } from '../store'
 import { useT } from '../useT'
@@ -85,6 +86,11 @@ const Settings = () => {
       <section className="band rows py-2">
         <Choice label={t('appearance')} value={theme} onChange={setTheme} options={[['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]]} />
         <Choice label={t('language')} value={lang} onChange={setLang} options={[['fr', 'Français'], ['en', 'English']]} />
+        {isNative && (
+          <div className="py-1.5">
+            <button type="button" onClick={async () => { if (!(await pinWidget().catch(() => false))) notify('widgetHelp') }} className="btn-text -ml-2 text-left"><LayoutGrid size={18} aria-hidden="true" />{t('addWidget')}</button>
+          </div>
+        )}
       </section>
 
       <section className="px-4 pt-2">

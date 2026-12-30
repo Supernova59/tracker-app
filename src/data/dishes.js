@@ -1,6 +1,6 @@
 // Plats « déjà prêts » : une portion adulte normale et des valeurs moyennes pour 100 g.
 // Source : table Ciqual 2025 (Anses), en direct ou en combinant plusieurs aliments.
-// Hors Ciqual, valeurs estimées : pâtes au saumon, risotto, carbonade flamande (sans accompagnement), welsh, sauce (crème, poivre, mayo...), tacos français, américain-frites, crêpe au sucre ou à la pâte à tartiner, chocolat chaud.
+// Hors Ciqual, valeurs estimées : pâtes au saumon, risotto, carbonade flamande (sans accompagnement), welsh, sauce (crème, poivre, mayo...), tacos français, américain-frites, crêpe au sucre ou à la pâte à tartiner, chocolat chaud, pâte à tartiner et bonbons (étiquettes).
 // La vraie recette (huile, crème, sauce) peut faire varier de 20 à 30 %.
 const dish = (category) => ([id, name, hint, portion, calories, protein, carbs, fat, unit = 'g']) => ({
   id, name, hint, portion, calories, protein, carbs, fat, unit, category,
@@ -105,6 +105,8 @@ const BREAKFAST = [
   ['biscuits', 'Biscuits', '4 pièces', 40, 433, 7.8, 67.8, 13.8],
   ['creme-dessert', 'Crème dessert ou mousse', '1 pot', 110, 138, 3.5, 17.4, 5.8],
   ['glace', 'Glace', '2 boules', 110, 191, 2.5, 26.1, 8.4],
+  ['pate-tartiner', 'Pâte à tartiner', '1 cuillère à soupe', 20, 539, 6.3, 57.5, 30.9],
+  ['bonbons', 'Bonbons', '1 poignée', 40, 343, 6.9, 77, 0.2],
   ['chocolat', 'Chocolat', '4 carrés', 25, 552, 7.6, 50.4, 34.2],
 ].map(dish('Petit-déj et desserts'))
 

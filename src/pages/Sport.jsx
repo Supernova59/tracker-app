@@ -2,6 +2,8 @@ import { ChevronRight, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActiveWorkout from '../components/ActiveWorkout'
+import BodyBand from '../components/BodyBand'
+import CoachSheet from '../components/CoachSheet'
 import { LiveFigure } from '../components/ExerciseFigure'
 import WorkoutSummary from '../components/WorkoutSummary'
 import { MOVES } from '../data/moves'
@@ -51,6 +53,7 @@ const Sport = () => {
   const { sessions, routines, workout, update, updateWithUndo } = useStore()
   const today = useToday()
   const [summary, setSummary] = useState(null)
+  const [composing, setComposing] = useState(false)
 
   const start = (routine) =>
     update((s) => ({ workout: { startedAt: Date.now(), name: routine?.name ?? null, exercises: routine ? startExercises(routine, s.sessions) : [] } }))
@@ -76,6 +79,8 @@ const Sport = () => {
         <button type="button" onClick={() => start(suggested)} className="btn-main w-full">{t('startWorkout')}</button>
         <button type="button" onClick={() => start(null)} className="btn-soft mt-2 w-full">{t('startEmpty')}</button>
       </section>
+
+      <BodyBand sessions={sessions} today={today} onCompose={() => setComposing(true)} />
 
       <section className="band">
         <div className="mb-3 flex items-baseline justify-between">
@@ -114,6 +119,7 @@ const Sport = () => {
         </span>
         <ChevronRight size={20} aria-hidden="true" className="text-muted" />
       </Link>
+      {composing && <CoachSheet today={today} onStart={start} onClose={() => setComposing(false)} />}
       {summarySheet}
     </main>
   )

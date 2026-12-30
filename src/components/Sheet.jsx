@@ -26,14 +26,20 @@ const Sheet = ({ title, onClose, children, footer, tall = false, lead }) => {
       if (event.key === 'Escape' && useSheets.getState().open.at(-1) === id) close.current()
     }
     document.addEventListener('keydown', onKey)
-    if (!panel.current.contains(document.activeElement)) panel.current.focus()
     return () => {
       remove(id)
       offBack()
       document.removeEventListener('keydown', onKey)
-      before?.focus?.()
+      // Une fois la page derrière de nouveau active.
+      requestAnimationFrame(() => before?.focus?.())
     }
   }, [id])
+
+  // Une fenêtre inerte ne peut pas prendre le focus : on attend qu'elle passe au premier plan.
+  useEffect(() => {
+    if (!isTop || panel.current.contains(document.activeElement)) return
+    ;(panel.current.querySelector('[data-autofocus]') ?? panel.current).focus()
+  }, [isTop])
 
   return createPortal(
     <div inert={!isTop} className="fixed inset-0 z-50 flex items-end justify-center">

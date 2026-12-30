@@ -2,7 +2,7 @@
 
 App Android pour noter ses repas, ses séances et son poids. Tout reste sur le téléphone : pas de compte, pas de serveur, pas de publicité.
 
-- **Repas** : la journée s'affiche comme une barre d'haltérophilie, chaque repas y charge un disque. 90 plats déjà prêts estimés par taille de portion, plats personnels, 148 aliments pesés, scan de code-barres
+- **Repas** : la journée s'affiche comme une barre d'haltérophilie, chaque repas y charge un disque. 92 plats déjà prêts estimés par taille de portion, plats personnels, 148 aliments pesés, scan de code-barres
 - **Sport** : séance proposée, 50 exercices montrés par un bonhomme animé, minuteur de repos, objectif suivant, records et bilan de fin
 - **Évolution** : poids lissé, calories sur 14 jours, régularité, progression, et objectif calorique recalculé d'après ce que tu manges et ton poids réel
 - **Recettes** : 50 idées avec leurs apports, et une liste de courses

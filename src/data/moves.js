@@ -49,8 +49,11 @@ const gait = (keys, lean, swing, elbow, hop) => (t) => ({
 const FLOOR_BENCH = { type: 'bench', x: [50, 120], y: 112 }
 
 // props : décor. grip : objet tenu. work : partie qui travaille, mise en couleur.
+// Pour la vue en 3D : w = largeur d'une planche, z = son décalage de côté, pair = deux barres de chaque côté, hands = écart des mains,
+// flare = écart des coudes, axis = direction de l'haltère, stacked = corps de côté, rise = hauteur de la caméra, margin = place en plus.
 export const MOVES = {
   1: {
+    hands: 19, flare: 9,
     frames: benchPress, grip: 'barbell', props: [FLOOR_BENCH], work: ['torso'],
     steps: ['Allongé, pieds à plat, omoplates serrées contre le banc.', 'Descends la barre jusqu’au bas des pectoraux, coudes à environ 45° du buste.', 'Pousse jusqu’à tendre les bras, sans décoller les fesses.'],
     avoid: 'Écarter les coudes à 90° ou faire rebondir la barre. Lourd et seul : garde les barres de sécurité.',
@@ -65,6 +68,7 @@ export const MOVES = {
     avoid: 'Trop incliner le banc : les épaules prennent alors tout le travail.',
   },
   3: {
+    hands: 20, flare: 4,
     frames: [
       { hip: [96, 118], lean: -2, arm: { to: [104, 44] }, leg: { to: [120, 146] } },
       { hip: [96, 118], lean: -14, arm: { to: [103, 79] }, leg: { to: [120, 146] } },
@@ -97,6 +101,7 @@ export const MOVES = {
     avoid: 'Balancer le buste ou avancer les coudes.',
   },
   7: {
+    hands: 7, flare: 0,
     frames: [
       { hip: [92, 92], lean: 10, arm: { angles: [6, 118] }, leg: { to: [92, 146] } },
       { hip: [92, 92], lean: 10, arm: { angles: [4, 6] }, leg: { to: [92, 146] } },
@@ -106,6 +111,7 @@ export const MOVES = {
     avoid: 'Écarter les coudes ou pousser avec le poids du corps.',
   },
   8: {
+    hands: 18, flare: 3,
     frames: squat([{ by: [-3, 2], side: 1 }, { by: [-3, 2], side: 1 }]), grip: 'barbell', work: ['leg'],
     steps: ['Barre sur le haut du dos, pieds à largeur d’épaules, pointes un peu ouvertes.', 'Descends en reculant les fesses, genoux dans l’axe des pieds.', 'Va au moins jusqu’aux cuisses à l’horizontale si ton dos reste plat, puis pousse dans tout le pied.'],
     avoid: 'Rentrer les genoux, décoller les talons ou arrondir le dos.',
@@ -115,7 +121,7 @@ export const MOVES = {
       { hip: [72, 126], lean: -45, arm: { to: [72, 122] }, leg: { to: [109, 89], toe: 225 } },
       { hip: [72, 126], lean: -45, arm: { to: [72, 122] }, leg: { to: [94, 104], toe: 225 } },
     ],
-    grip: 'platform', props: [{ type: 'line', from: [35, 101], to: [66, 133] }, { type: 'line', from: [64, 133], to: [84, 133] }, { type: 'line', from: [80, 146], to: [150, 76], thin: true }], work: ['leg'],
+    margin: 12, grip: 'platform', props: [{ type: 'line', from: [35, 101], to: [66, 133] }, { type: 'line', from: [64, 133], to: [84, 133] }, { type: 'line', from: [80, 146], to: [150, 76], thin: true }], work: ['leg'],
     steps: ['Dos et fesses plaqués au siège, pieds à largeur d’épaules.', 'Fléchis jusqu’à environ 90°, genoux dans l’axe des pieds.', 'Pousse avec tout le pied sans verrouiller les genoux.'],
     avoid: 'Décoller le bassin en bas : le dos s’arrondit sous la charge.',
   },
@@ -125,6 +131,7 @@ export const MOVES = {
     avoid: 'Faire un pas trop court ou laisser le genou avant partir vers l’intérieur.',
   },
   11: {
+    hands: 12, flare: 2,
     frames: [
       { hip: [74, 111], lean: 53, arm: { to: [104, 125] }, leg: { to: [97, 146] } },
       { hip: [98, 92], lean: 0, arm: { to: [103, 91] }, leg: { to: [97, 146] } },
@@ -152,7 +159,7 @@ export const MOVES = {
     avoid: 'Lever les hanches pour aider.',
   },
   14: {
-    pose: gait(RUN, 8, 32, 85, 5), duration: 0.9, props: [{ type: 'line', from: [58, 153], to: [150, 153] }, { type: 'line', from: [150, 153], to: [156, 88], thin: true }, { type: 'line', from: [144, 86], to: [160, 90] }], work: ['leg'],
+    pose: gait(RUN, 8, 32, 85, 5), duration: 0.9, props: [{ type: 'line', from: [58, 153], to: [150, 153], w: 36 }, { type: 'line', from: [150, 153], to: [156, 88], thin: true, pair: 17 }, { type: 'line', from: [144, 86], to: [160, 90], w: 36 }], work: ['leg'],
     steps: ['Buste légèrement penché, regard loin devant.', 'Petites foulées rapides, pied posé sous le bassin.', 'Bras fléchis à 90°, épaules relâchées.'],
     avoid: 'Se tenir aux barres ou attaquer fort du talon loin devant soi.',
   },
@@ -161,11 +168,12 @@ export const MOVES = {
       const foot = (s) => ({ to: [96 + 17 * Math.cos((t + s) * TAU), 135 + 7 * wave(t, s)], toe: 90 })
       return { hip: [92, 90], lean: 4, arm: { to: [118 - 11 * Math.cos(t * TAU), 70] }, arm2: { to: [118 + 11 * Math.cos(t * TAU), 70] }, leg: foot(0), leg2: foot(0.5) }
     },
-    duration: 1.8, props: [{ type: 'pedals' }, { type: 'handles', pivot: [122, 118] }, { type: 'line', from: [66, 152], to: [146, 152] }, { type: 'line', from: [122, 152], to: [122, 118], thin: true }], work: ['leg'],
+    duration: 1.8, props: [{ type: 'pedals' }, { type: 'handles', pivot: [122, 118] }, { type: 'line', from: [66, 152], to: [146, 152], w: 30 }, { type: 'line', from: [122, 152], to: [122, 118], thin: true }], work: ['leg'],
     steps: ['Debout bien droit, pieds à plat sur les pédales.', 'Pousse et tire les poignées en même temps que les jambes.', 'Garde un rythme régulier, où tu peux encore parler.'],
     avoid: 'S’affaisser sur les poignées.',
   },
   16: {
+    hands: 7,
     frames: [
       { hip: [80, 122], lean: 24, arm: { to: [132, 103] }, leg: { to: [116, 128], toe: 135 } },
       { hip: [64, 122], lean: 12, arm: { to: [108, 101] }, leg: { to: [116, 128], toe: 135 } },
@@ -211,7 +219,7 @@ export const MOVES = {
       { shoulder: [101, 55], lean: 6, arm: { to: [101, 92] }, leg: { angles: [8, -95] } },
       { shoulder: [109, 75], lean: 24, arm: { to: [101, 92] }, leg: { angles: [8, -95] } },
     ],
-    props: [{ type: 'line', from: [72, 95], to: [132, 95] }, { type: 'line', from: [76, 95], to: [76, 150], thin: true }, { type: 'line', from: [128, 95], to: [128, 150], thin: true }], work: ['arm', 'torso'],
+    props: [{ type: 'line', from: [72, 95], to: [132, 95], pair: 16 }, { type: 'line', from: [76, 95], to: [76, 150], thin: true, pair: 16 }, { type: 'line', from: [128, 95], to: [128, 150], thin: true, pair: 16 }], work: ['arm', 'torso'],
     steps: ['Bras tendus sur les barres, épaules basses.', 'Descends jusqu’à avoir les bras à l’horizontale, buste un peu penché.', 'Pousse jusqu’à tendre les bras.'],
     avoid: 'Descendre trop bas ou laisser les épaules remonter vers les oreilles.',
   },
@@ -226,6 +234,7 @@ export const MOVES = {
     avoid: 'Pencher le buste ou laisser le genou avant partir vers l’intérieur.',
   },
   24: {
+    hands: 8, flare: 9,
     frames: [
       { hip: [112, 140], lean: -90, arm: { by: [-14, -7] }, leg: { to: [146, 146] }, nod: 0 },
       { hip: [112, 140], lean: -74, nod: 14, arm: { by: [-8, -14] }, leg: { to: [146, 146] } },
@@ -314,6 +323,7 @@ export const MOVES = {
     avoid: 'Donner des coups de jambes ou s’arrêter à mi-descente.',
   },
   33: {
+    hands: 2, flare: 10,
     frames: [plank(111, { to: [118, 147] }), plank(135, { to: [118, 147] })], props: [{ type: 'diamond' }], work: ['arm', 'torso'],
     steps: ['Mains sous la poitrine, pouces et index en losange.', 'Descends en gardant les coudes près du corps.', 'Pousse jusqu’à tendre les bras, corps gainé.'],
     avoid: 'Écarter les coudes. Trop dur : pose les genoux.',
@@ -328,11 +338,12 @@ export const MOVES = {
       { hip: [84, 100], lean: 78, arm: { to: [119, 128] }, arm2: { to: [126, 123] }, leg: { to: [96, 146], toe: 90 }, leg2: { angles: [0, -90] } },
       { hip: [84, 100], lean: 78, arm: { to: [101, 99] }, arm2: { to: [126, 123] }, leg: { to: [96, 146], toe: 90 }, leg2: { angles: [0, -90] } },
     ],
-    grip: 'dumbbell', oneHand: true, props: [{ type: 'bench', x: [52, 138], y: 131 }], work: ['torso'],
+    grip: 'dumbbell', oneHand: true, props: [{ type: 'bench', x: [52, 138], y: 131, w: 19, z: -7 }], work: ['torso'],
     steps: ['Un genou et une main sur le banc, dos plat.', 'Tire l’haltère vers la hanche, coude près du corps.', 'Redescends bras tendu sans tourner le buste.'],
     avoid: 'Hausser l’épaule ou faire pivoter le dos.',
   },
   36: {
+    axis: [1, 0, 0],
     view: 'front',
     frames: [
       { hip: [100, 92], arm: { angles: [8, 12] }, leg: { to: [107, 146] } },
@@ -358,6 +369,7 @@ export const MOVES = {
     avoid: 'Cambrer le bas du dos.',
   },
   39: {
+    hands: 5,
     frames: [
       { ...stand, arm: { angles: [172, 180] } },
       { ...stand, arm: { angles: [172, 305] } },
@@ -433,7 +445,7 @@ export const MOVES = {
   },
   48: {
     pose: (t) => ({ shoulder: [117, 110 + 0.6 * wave(t)], lean: 171, arm: { to: [118, 147] }, leg: { angles: [189, 189] } }),
-    duration: 4, props: [{ type: 'line', from: [90, -4], to: [90, 152] }], work: ['shoulder', 'arm'],
+    duration: 4, props: [{ type: 'line', from: [90, -4], to: [90, 152], w: 90 }], work: ['shoulder', 'arm'],
     steps: ['À quatre pattes dos au mur, pose les pieds contre le mur et marche vers le haut.', 'Rapproche les mains du mur, ventre face au mur, corps gainé.', 'Pousse fort dans le sol, épaules près des oreilles, et tiens.'],
     avoid: 'Creuser le dos ou monter fatigué. Redescends en marchant avec les pieds, avant de lâcher.',
   },
@@ -442,11 +454,12 @@ export const MOVES = {
       { hip: [112.6, 134.4], lean: -81.6, arm: { to: [86, 93] }, leg: { to: [166, 142], toe: 165 } },
       { hip: [117.4, 119.5], lean: -64, arm: { to: [86, 93] }, leg: { to: [166, 142], toe: 165 } },
     ],
-    props: [{ type: 'line', from: [46, 90], to: [126, 90] }, { type: 'line', from: [52, 90], to: [52, 150], thin: true }, { type: 'line', from: [120, 90], to: [120, 150], thin: true }], work: ['torso', 'arm'],
+    rise: 0.03, props: [{ type: 'line', from: [46, 90], to: [126, 90], w: 52 }, { type: 'line', from: [52, 90], to: [52, 150], thin: true, pair: 22 }, { type: 'line', from: [120, 90], to: [120, 150], thin: true, pair: 22 }], work: ['torso', 'arm'],
     steps: ['Allongé sous une table solide, attrape le bord, corps droit, talons au sol.', 'Tire la poitrine vers le bord en serrant les omoplates.', 'Redescends lentement, bras tendus.'],
     avoid: 'Une table légère ou bancale : teste-la d’abord. Trop dur : plie les genoux.',
   },
   50: {
+    stacked: true,
     pose: (t) => ({ ...plank(127 + 0.7 * wave(t), { angles: [0, 90] }, [40, 142]), arm2: { angles: [178, 180] } }),
     duration: 4, work: ['torso'],
     steps: ['Sur le côté, avant-bras au sol, coude sous l’épaule.', 'Monte le bassin : corps droit de la tête aux pieds.', 'Tiens, puis change de côté.'],

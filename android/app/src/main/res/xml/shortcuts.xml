@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_tell"
+        android:shortcutId="tell"
+        android:shortcutShortLabel="@string/shortcut_tell">
+        <intent
+            android:action="fr.supernova59.tracker.TELL"
+            android:targetClass="fr.supernova59.tracker.MainActivity"
+            android:targetPackage="fr.supernova59.tracker" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_train"
+        android:shortcutId="train"
+        android:shortcutShortLabel="@string/shortcut_train">
+        <intent
+            android:action="fr.supernova59.tracker.TRAIN"
+            android:targetClass="fr.supernova59.tracker.MainActivity"
+            android:targetPackage="fr.supernova59.tracker" />
+    </shortcut>
+</shortcuts>

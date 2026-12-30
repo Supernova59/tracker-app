@@ -1,7 +1,9 @@
+import { MessageSquareText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import AddSheet from '../components/AddSheet'
 import Barbell from '../components/Barbell'
 import MealSlot from '../components/MealSlot'
+import PhraseSheet from '../components/PhraseSheet'
 import WaterRow from '../components/WaterRow'
 import WeekStrip from '../components/WeekStrip'
 import { addDays, formatDay, parseDay, toDateKey } from '../lib/dates'
@@ -13,7 +15,7 @@ import { useToday } from '../useToday'
 
 const Meals = () => {
   const { t, n, lang } = useT()
-  const { meals, goals } = useStore()
+  const { meals, goals, telling, setTelling } = useStore()
   const today = useToday()
   // null : le jour courant, même si minuit passe pendant que l'app est ouverte.
   const [chosen, setChosen] = useState(null)
@@ -68,6 +70,16 @@ const Meals = () => {
         </dl>
       </section>
 
+      <div className="bg-surface px-4 py-3">
+        <button type="button" onClick={() => setTelling(true)} className="flex min-h-[3.25rem] w-full items-center gap-3 rounded-lg border border-line bg-sunken px-3 text-left">
+          <MessageSquareText size={22} aria-hidden="true" className="shrink-0 text-link" />
+          <span className="min-w-0">
+            <span className="block font-bold leading-snug">{t('tellMeal')}</span>
+            <span className="note block truncate">{t('tellExample')}</span>
+          </span>
+        </button>
+      </div>
+
       <div className="rows bg-surface">
         {slots.map(({ moment, meal, previous }) => (
           <MealSlot key={moment} moment={moment} meal={meal} previous={previous} date={date} today={today} onAdd={() => setAdding(moment)} />
@@ -76,6 +88,7 @@ const Meals = () => {
 
       <WaterRow date={date} />
 
+      {telling && <PhraseSheet date={date} today={today} onClose={() => setTelling(false)} />}
       {adding && <AddSheet date={date} moment={adding} onClose={() => setAdding(null)} />}
     </main>
   )

@@ -1,6 +1,9 @@
-import { Pause, Play } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Pause, Play, Rotate3d } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { fitBox, GROUND, SIZE, skeleton } from '../lib/figure'
+import { useT } from '../useT'
+
+const Figure3D = lazy(() => import('./Figure3D'))
 
 const line = (...points) => points.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')
 const angleOf = (from, to) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
@@ -156,15 +159,30 @@ export const LiveFigure = ({ move, label }) => {
   return <FigureFrame move={move} t={t} label={label} />
 }
 
-const ExerciseFigure = ({ move, label, playLabel, pauseLabel }) => {
+const ExerciseFigure = ({ move, id, label }) => {
+  const { t } = useT()
   const [playing, setPlaying] = useState(() => !reducedMotion())
-  const t = useClock(move.duration ?? 3.2, playing)
+  const [slow, setSlow] = useState(false)
+  // Téléphone sans 3D : on garde le dessin de profil.
+  const [flat, setFlat] = useState(false)
+  const fail = useCallback(() => setFlat(true), [])
+  const position = useClock((move.duration ?? 3.2) * (slow ? 2.5 : 1), playing)
+  const drawing = <div className="mx-auto aspect-[5/4] max-w-full p-2"><FigureFrame move={move} t={position} label={label} /></div>
+  const round = 'flex h-11 min-w-[2.75rem] items-center justify-center rounded-full bg-surface text-sm font-bold text-ink'
   return (
-    <div className="relative rounded-xl bg-sunken p-2">
-      <FigureFrame move={move} t={t} label={label} />
-      <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? pauseLabel : playLabel} className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink">
-        {playing ? <Pause size={18} /> : <Play size={18} />}
-      </button>
+    <div className="relative overflow-hidden rounded-xl bg-sunken">
+      {flat ? drawing : (
+        <Suspense fallback={drawing}>
+          <Figure3D move={move} id={id} speed={slow ? 0.4 : 1} playing={playing} label={t('turnFigure', { name: label })} onFail={fail} />
+        </Suspense>
+      )}
+      <div className="absolute right-2 top-2 flex flex-col gap-2">
+        <button type="button" onClick={() => setPlaying(!playing)} aria-label={t(playing ? 'pause' : 'play')} className={round}>
+          {playing ? <Pause size={18} /> : <Play size={18} />}
+        </button>
+        <button type="button" onClick={() => setSlow(!slow)} aria-pressed={slow} aria-label={t('slowMotion')} className={`${round} ${slow ? 'bg-ink text-surface' : ''}`}>×½</button>
+      </div>
+      {!flat && <p className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-1.5 text-[13px] text-muted"><Rotate3d size={16} aria-hidden="true" />{t('turnHint')}</p>}
     </div>
   )
 }

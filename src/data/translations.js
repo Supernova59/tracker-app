@@ -29,13 +29,31 @@ const fr = {
   cameraError: "Caméra indisponible. Autorise l'accès dans les réglages du téléphone, ou tape le code.", typeBarcode: 'Ou tape le code-barres', scanTitle: 'Scanner un code-barres', ok: 'OK', searching: 'Recherche du produit...',
   productUnknown: 'Produit inconnu : remplis ses valeurs', productOffline: 'Pas de connexion : remplis les valeurs à la main',
 
+
+  // Raconter son repas
+  tellMeal: 'Dis ce que tu as mangé', tellExample: '« Ce midi, lasagnes et un yaourt »', tellPlaceholder: 'Ce midi une grosse assiette de lasagnes et un yaourt. Hier soir, raclette.',
+  tellHelp: "Écris comme tu parles, ou utilise le micro de ton clavier. Tu peux dire le repas, le jour et la quantité. Rien ne sort du téléphone.", tellHelpVoice: "Écris comme tu parles, ou touche le micro. Tu peux dire le repas, le jour et la quantité. L'app comprend le français.",
+  dictate: 'Dicter', voiceError: 'La dictée ne marche pas sur ce téléphone. Utilise le micro du clavier.', addAll: 'Ajouter ({n})', phraseAdded: '{n} {n|ajouté|ajoutés}, {kcal} kcal', toCheck: 'à vérifier', ratherThis: 'Plutôt :',
+  notUnderstood: 'Pas compris : {list}. Ajoute-les avec le bouton + du repas.', tellCheck: 'Touche une ligne pour changer la quantité ou le plat.',
+
+  widgetLeft: 'kcal restantes', widgetOver: 'kcal au-dessus', addWidget: "Mettre le widget sur l'écran d'accueil", widgetHelp: "Appuie longtemps sur l'écran d'accueil, puis Widgets, puis Tracker.",
+
+  // Corps et coach
+  yourBody: 'Ton corps', bodyHint: 'Touche un muscle, fais tourner avec le doigt.', turnBody: 'Corps en 3D, flèches gauche et droite pour tourner', muscles: 'Muscles',
+  status_ready: 'Prêt', status_recovering: 'En récupération', status_tired: 'Fatigué', bodySummary: '{n} muscles prêts sur {total}. Estimation faite avec tes séries des 3 derniers jours.',
+  muscleNever: 'Pas encore travaillé.', muscleLast: 'Travaillé il y a {n} {n|jour|jours}.', muscleToday: "Travaillé aujourd'hui.", muscleWeek: '{sets} séries sur 7 jours, vise environ {goal}.',
+  muscle_chest: 'Pectoraux', muscle_shoulders: 'Épaules', muscle_biceps: 'Biceps', muscle_triceps: 'Triceps', muscle_forearms: 'Avant-bras', muscle_lats: 'Dos', muscle_traps: 'Trapèzes', muscle_lowerBack: 'Bas du dos', muscle_abs: 'Abdos', muscle_glutes: 'Fessiers', muscle_quads: 'Quadriceps', muscle_hamstrings: 'Ischios', muscle_calves: 'Mollets',
+  composeWorkout: 'Composer une séance pour moi', composeTitle: 'Séance sur mesure', timeAvailable: 'Temps', gearAvailable: 'Matériel', gear_none: 'Rien', gear_dumbbells: 'Haltères et banc', gear_gym: 'Salle de sport', gearNoneHint: 'Une table ou une chaise solide peut servir.',
+  another: 'Autre idée', planSummary: '{n} exercices, environ {minutes} min.', planMuscles: 'Au programme : {list}.', planTired: "Encore fatigué : {list}. Vas-y doucement, ou repose-toi aujourd'hui.", customWorkout: 'Séance sur mesure', coachNote: "Muscles les plus reposés et les moins travaillés d'abord. C'est une estimation : si tu as mal, repose-toi.",
+  mainMuscles: 'Travaille surtout', helpingMuscles: 'Aide aussi', turnFigure: '{name} en 3D, flèches gauche et droite pour tourner', turnHint: 'Fais tourner', slowMotion: 'Ralenti',
+
   // Sport
   suggestedDetail: 'Ta prochaine séance, {n} {n|exercice|exercices}', startWorkout: 'Commencer cette séance', startEmpty: 'Séance libre', freeWorkout: 'Séance libre',
   thisWeek: 'Cette semaine', sessionCount: '{n} {n|séance|séances}', trained: 'séance faite',
   myRoutines: 'Mes routines', routineTemplates: 'Séances toutes prêtes', allMoves: 'Tous les exercices', allMovesDetail: '{n} gestes animés', moves: 'Exercices',
   addExercise: 'Ajouter un exercice', searchExercise: 'Chercher un exercice', addCustom: 'Ajouter « {name} »', allGroups: 'Tous',
   showMove: 'Voir le geste', showMoveOf: 'Voir le geste : {name}', exerciseOptions: 'Options de {name}', moveUp: 'Monter', moveDown: 'Descendre', removeExercise: "Retirer l'exercice",
-  play: 'Lire', pause: 'Pause', howTo: 'Comment faire', avoidTitle: 'À éviter', muscle: 'Travaille surtout : {name}', addToSession: 'Ajouter à ma séance', exerciseAdded: 'Exercice ajouté à ta séance',
+  play: 'Lire', pause: 'Pause', howTo: 'Comment faire', avoidTitle: 'À éviter', addToSession: 'Ajouter à ma séance', exerciseAdded: 'Exercice ajouté à ta séance',
   safety: 'Douleur vive ou inhabituelle : arrête le mouvement.',
   kg: 'kg', reps: 'reps', min: 'min', s: 's', setField: 'Série {n}, {unit}', setDone: 'Série {n} faite', addSet: 'Ajouter une série', removeSet: 'Retirer',
   setsDone: '{done} {done|série faite|séries faites} sur {total}', finish: 'Terminer', abandon: 'Abandonner la séance', workoutAbandoned: 'Séance abandonnée',
@@ -112,12 +130,26 @@ const en = {
   cameraError: 'Camera unavailable. Allow access in the phone settings, or type the code.', typeBarcode: 'Or type the barcode', scanTitle: 'Scan a barcode', ok: 'OK', searching: 'Looking up the product...',
   productUnknown: 'Unknown product: fill in its values', productOffline: 'No connection: fill in the values by hand',
 
+  tellMeal: 'Say what you ate', tellExample: 'In French: « Ce midi, lasagnes et un yaourt »', tellPlaceholder: 'Ce midi une grosse assiette de lasagnes et un yaourt. Hier soir, raclette.',
+  tellHelp: 'Write in French the way you speak, or use your keyboard microphone. You can name the meal, the day and the amount. Nothing leaves the phone.', tellHelpVoice: 'Write in French the way you speak, or tap the microphone. You can name the meal, the day and the amount.',
+  dictate: 'Dictate', voiceError: 'Dictation does not work on this phone. Use the keyboard microphone.', addAll: 'Add ({n})', phraseAdded: '{n} added, {kcal} kcal', toCheck: 'please check', ratherThis: 'Or rather:',
+  notUnderstood: 'Not understood: {list}. Add them with the + button of the meal.', tellCheck: 'Tap a line to change the amount or the dish.',
+  widgetLeft: 'kcal left', widgetOver: 'kcal over', addWidget: 'Add the widget to the home screen', widgetHelp: 'Long-press the home screen, then Widgets, then Tracker.',
+
+  yourBody: 'Your body', bodyHint: 'Tap a muscle, drag to turn around.', turnBody: '3D body, left and right arrows to turn', muscles: 'Muscles',
+  status_ready: 'Ready', status_recovering: 'Recovering', status_tired: 'Tired', bodySummary: '{n} muscles ready out of {total}. Estimated from your sets of the last 3 days.',
+  muscleNever: 'Not trained yet.', muscleLast: 'Trained {n} {n|day|days} ago.', muscleToday: 'Trained today.', muscleWeek: '{sets} sets over 7 days, aim for about {goal}.',
+  muscle_chest: 'Chest', muscle_shoulders: 'Shoulders', muscle_biceps: 'Biceps', muscle_triceps: 'Triceps', muscle_forearms: 'Forearms', muscle_lats: 'Back', muscle_traps: 'Traps', muscle_lowerBack: 'Lower back', muscle_abs: 'Abs', muscle_glutes: 'Glutes', muscle_quads: 'Quads', muscle_hamstrings: 'Hamstrings', muscle_calves: 'Calves',
+  composeWorkout: 'Build a workout for me', composeTitle: 'Custom workout', timeAvailable: 'Time', gearAvailable: 'Equipment', gear_none: 'None', gear_dumbbells: 'Dumbbells, bench', gear_gym: 'Gym', gearNoneHint: 'A sturdy table or chair can help.',
+  another: 'Another idea', planSummary: '{n} exercises, about {minutes} min.', planMuscles: 'Today: {list}.', planTired: 'Still tired: {list}. Take it easy, or rest today.', customWorkout: 'Custom workout', coachNote: 'The most rested and least trained muscles come first. This is an estimate: if it hurts, rest.',
+  mainMuscles: 'Mainly works', helpingMuscles: 'Also helps', turnFigure: '{name} in 3D, left and right arrows to turn', turnHint: 'Drag to turn', slowMotion: 'Slow motion',
+
   suggestedDetail: 'Your next workout, {n} {n|exercise|exercises}', startWorkout: 'Start this workout', startEmpty: 'Free workout', freeWorkout: 'Free workout',
   thisWeek: 'This week', sessionCount: '{n} {n|workout|workouts}', trained: 'workout done',
   myRoutines: 'My routines', routineTemplates: 'Ready-made workouts', allMoves: 'All exercises', allMovesDetail: '{n} animated moves', moves: 'Exercises',
   addExercise: 'Add an exercise', searchExercise: 'Search an exercise', addCustom: 'Add "{name}"', allGroups: 'All',
   showMove: 'Show the move', showMoveOf: 'Show the move: {name}', exerciseOptions: '{name} options', moveUp: 'Move up', moveDown: 'Move down', removeExercise: 'Remove exercise',
-  play: 'Play', pause: 'Pause', howTo: 'How to', avoidTitle: 'Avoid', muscle: 'Mostly works: {name}', addToSession: 'Add to my workout', exerciseAdded: 'Exercise added to your workout',
+  play: 'Play', pause: 'Pause', howTo: 'How to', avoidTitle: 'Avoid', addToSession: 'Add to my workout', exerciseAdded: 'Exercise added to your workout',
   safety: 'Sharp or unusual pain: stop the exercise.',
   kg: 'kg', reps: 'reps', min: 'min', s: 's', setField: 'Set {n}, {unit}', setDone: 'Set {n} done', addSet: 'Add a set', removeSet: 'Remove',
   setsDone: '{done} of {total} sets', finish: 'Finish', abandon: 'Discard workout', workoutAbandoned: 'Workout discarded',

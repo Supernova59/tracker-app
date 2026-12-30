@@ -21,6 +21,8 @@ const DEFAULTS = {
   workout: null,
   shopping: { portions: {}, checked: [] },
   autoBackupAt: null,
+  // Derniers choix pour une séance sur mesure.
+  coach: { minutes: 30, gear: 'none' },
 }
 
 const readSetting = (key) => {
@@ -55,6 +57,8 @@ export const useStore = create((set, get) => ({
   status: 'loading',
   toast: null,
   rest: null,
+  // Saisie d'un repas par une phrase, ouverte aussi depuis le widget.
+  telling: false,
   restSeconds: savedRest > 0 ? savedRest : 90,
   lang: readSetting('tracker_lang') === 'en' ? 'en' : 'fr',
   theme: ['light', 'dark'].includes(savedTheme) ? savedTheme : 'auto',
@@ -127,6 +131,8 @@ export const useStore = create((set, get) => ({
     writeSetting('tracker_rest', String(restSeconds))
     set({ restSeconds })
   },
+
+  setTelling: (telling) => set({ telling }),
 
   setLang: (lang) => {
     writeSetting('tracker_lang', lang)

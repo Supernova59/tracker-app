@@ -153,6 +153,76 @@ check('Données gardées après fermeture', (await page.getByRole('region', { na
 await page.getByRole('link', { name: /Sport/ }).click()
 check('Séance en cours retrouvée', await button(page, 'Terminer', { exact: true }).isVisible().catch(() => false) || (await button(page, 'Terminer', { exact: true }).waitFor().then(() => true, () => false)))
 
+// Corps en 3D
+await page.getByRole('link', { name: /Sport/ }).click()
+await button(page, 'Terminer', { exact: true }).click()
+await sleep(500)
+if (await button(page, 'Terminer quand même').count()) await button(page, 'Terminer quand même').click()
+await sleep(1500)
+shot('7-bilan')
+await button(page, 'Fermer').last().click()
+const body = page.locator('canvas')
+await body.waitFor()
+await body.scrollIntoViewIfNeeded()
+await sleep(4000)
+shot('7-corps')
+check('Corps en 3D, muscle travaillé signalé', await body.isVisible() && /En récupération/.test(await button(page, /^Pectoraux/).textContent()), await page.evaluate(() => {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  return gl ? gl.getParameter(gl.VERSION) : 'sans WebGL'
+}))
+
+// Raccourcis et widget
+const nodes = () => {
+  shell('uiautomator dump /sdcard/vue.xml')
+  return [...shell('cat /sdcard/vue.xml').matchAll(/<node [^>]*>/g)].map(([node]) => {
+    const read = (name) => new RegExp(` ${name}="([^"]*)"`).exec(node)?.[1] ?? ''
+    const [x1, y1, x2, y2] = read('bounds').match(/\d+/g).map(Number)
+    return { text: read('text'), label: read('content-desc'), app: read('package'), x: (x1 + x2) / 2, y: (y1 + y2) / 2 }
+  })
+}
+const tapOn = async (match, seconds = 15) => {
+  let found
+  await until(() => {
+    try {
+      found = nodes().find(match)
+    } catch {
+      // Écran en mouvement : on réessaie.
+    }
+    return Boolean(found)
+  }, seconds)
+  if (found) shell(`input tap ${Math.round(found.x)} ${Math.round(found.y)}`)
+  return found
+}
+shell('input keyevent KEYCODE_HOME')
+await sleep(1000)
+shell(`am start -a ${APP}.TELL -n ${APP}/.MainActivity`)
+await sleep(1500)
+check('Raccourci « Noter un repas »', await page.getByRole('dialog', { name: 'Dis ce que tu as mangé' }).isVisible())
+await page.getByRole('textbox', { name: 'Dis ce que tu as mangé' }).fill('Ce matin deux tartines, ce midi un kebab, ce soir une soupe et du pain')
+await sleep(800)
+shot('7-phrase')
+await button(page, /^Ajouter \(4\)/).click()
+await sleep(500)
+
+await page.getByRole('link', { name: 'Profil' }).click()
+await button(page, "Mettre le widget sur l'écran d'accueil").click()
+await sleep(2500)
+shot('7-widget-demande')
+const accepted = await tapOn((n) => /^(add to home screen|add automatically|ajouter)/i.test(n.text || n.label))
+await sleep(2500)
+shell('input keyevent KEYCODE_HOME')
+await sleep(2500)
+shot('7-widget')
+const seen = nodes().map((n) => n.text)
+check('Widget posé, avec les calories du jour', Boolean(accepted) && seen.includes('kcal restantes') && seen.some((t) => /^\d[\d\s\u202f\u00a0]*$/.test(t)), `textes : ${seen.filter(Boolean).join(' | ').slice(0, 200)}`)
+const plus = await tapOn((n) => n.label === 'Dis ce que tu as mangé', 5)
+await sleep(2000)
+check('Bouton + du widget', Boolean(plus) && focused().includes(APP) && (await page.getByRole('dialog', { name: 'Dis ce que tu as mangé' }).isVisible()))
+if (!focused().includes(APP)) shell(`am start -n ${APP}/.MainActivity`)
+await sleep(800)
+if (await page.getByRole('dialog').count()) shell('input keyevent KEYCODE_BACK')
+await sleep(800)
+
 // Export
 await page.getByRole('link', { name: 'Profil' }).click()
 await sleep(600)
@@ -203,7 +273,7 @@ await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
 await sleep(500)
 shell('input keyevent KEYCODE_HOME')
 await until(() => copies().length > 1, 10)
-check('Copies gardées et nouvelles copies possibles après réinstallation', String(copies()) === '1,0', `repas par copie : ${copies()}`)
+check('Copies gardées et nouvelles copies possibles après réinstallation', /^[1-9]\d*,0$/.test(String(copies())), `repas par copie : ${copies()}`)
 
 const crashes = adb('logcat', '-d', '-b', 'crash,system').split('\n').filter((l) => l.includes(`ANR in ${APP}`) || l.includes(`Process: ${APP}`))
 check('Aucun plantage ni blocage', crashes.length === 0, crashes.slice(0, 3).join(' | '))

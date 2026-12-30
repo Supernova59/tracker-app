@@ -1,14 +1,17 @@
 import { ChefHat, Dumbbell, TrendingUp, UserRound, Utensils } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import RestTimer from './components/RestTimer'
 import Toast from './components/Toast'
-import { followTheme } from './lib/native'
+import { findMeal } from './lib/journal'
+import { followTheme, onOpenTarget, updateWidget } from './lib/native'
+import { MOMENTS } from './lib/nutrition'
 import Meals from './pages/Meals'
 import Onboarding from './pages/Onboarding'
 import { useSheets } from './sheets'
 import { useStore } from './store'
 import { useT } from './useT'
+import { useToday } from './useToday'
 
 // Pages chargées seulement à leur ouverture.
 const Sport = lazy(() => import('./pages/Sport'))
@@ -54,6 +57,28 @@ const ScrollToTop = () => {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  return null
+}
+
+// Tient le widget à jour, et ouvre l'écran demandé par le widget ou un raccourci.
+const HomeLink = () => {
+  const { t, lang } = useT()
+  const { meals, goals, setTelling } = useStore()
+  const today = useToday()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const calories = Object.fromEntries(MOMENTS.map((moment) => [moment, findMeal(meals, today, moment)?.totals.calories ?? 0]))
+    updateWidget({ date: today, goal: goals.calories, meals: calories, lang, leftLabel: t('widgetLeft'), overLabel: t('widgetOver'), tellLabel: t('tellMeal') })
+  }, [meals, goals, today, lang, t])
+
+  useEffect(
+    () => onOpenTarget((target) => {
+      navigate(target === 'train' ? '/sport' : '/')
+      setTelling(target === 'tell')
+    }),
+    [navigate, setTelling],
+  )
   return null
 }
 
@@ -108,6 +133,7 @@ const App = () => {
               </Routes>
             </Suspense>
             <RestTimer />
+            <HomeLink />
             <BottomNav />
           </>
         ) : (

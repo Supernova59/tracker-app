@@ -2,4 +2,13 @@
 <resources>
     <color name="window">#151920</color>
     <bool name="light_bars">false</bool>
+    <color name="widget_surface">#20252E</color>
+    <color name="widget_ink">#F0F2F6</color>
+    <color name="widget_muted">#A8B0BD</color>
+    <color name="widget_track">#3A424F</color>
+    <color name="plate_yellow">#F7C534</color>
+    <color name="plate_red">#E84E5E</color>
+    <color name="plate_green">#3EB677</color>
+    <color name="plate_blue">#548FF7</color>
+    <color name="plate_text">#151920</color>
 </resources>

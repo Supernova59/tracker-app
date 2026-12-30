@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NightModePlugin.class);
+        registerPlugin(SpeechPlugin.class);
+        registerPlugin(HomePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

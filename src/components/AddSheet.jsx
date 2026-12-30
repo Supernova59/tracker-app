@@ -1,10 +1,10 @@
 import { ChevronLeft, Plus, ScanBarcode, Search, Star } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { DISH_CATEGORIES, dishesDB } from '../data/dishes'
-import { FOOD_CATEGORIES, ingredientsDB } from '../data/ingredients'
-import { recipesDB } from '../data/recipes'
+import { DISH_CATEGORIES } from '../data/dishes'
+import { FOOD_CATEGORIES } from '../data/ingredients'
+import { buildCatalog, MINE } from '../lib/catalog'
 import { addLines, frequentSources, lastAmount } from '../lib/journal'
-import { copyLines, makeDishLine, makeFoodLine, makeTotalLine, newId, sumLines } from '../lib/nutrition'
+import { copyLines, makeDishLine, makeFoodLine, newId, sumLines } from '../lib/nutrition'
 import { fetchProduct } from '../lib/openFoodFacts'
 import { matches } from '../lib/text'
 import { useStore } from '../store'
@@ -17,7 +17,6 @@ import Sheet from './Sheet'
 const BarcodeScanner = lazy(() => import('./BarcodeScanner'))
 
 const TABS = ['frequent', 'dishes', 'foods', 'favorites']
-const MINE = 'mine'
 
 const AddSheet = ({ date, moment, onClose }) => {
   const { t, n, label, quantity } = useT()
@@ -30,29 +29,12 @@ const AddSheet = ({ date, moment, onClose }) => {
   const [searching, setSearching] = useState(false)
   const [added, setAdded] = useState([])
 
-  // Une entrée par plat, aliment, recette ou favori, avec de quoi créer sa ligne.
-  const entries = useMemo(() => {
-    const dish = (item, own) => ({
-      key: `dish:${item.id}`, type: 'dishes', own, item, name: item.name, category: own ? MINE : item.category,
-      detail: item.hint ?? (item.noWeight ? t('myPortion') : `${t('myPortion')}, ${n(item.portion)} g`),
-      make: (amount) => makeDishLine(item, amount), initial: 1,
-    })
-    const food = (item, own) => ({
-      key: `food:${item.id}`, type: 'foods', own, item, name: item.name, category: item.category,
-      make: (amount) => makeFoodLine(item, amount), initial: item.countInfo ? 1 : 100,
-    })
-    const recipe = (item) => ({
-      key: `recipe:${item.id}`, type: 'recipes', item, name: item.name, detail: t('recipePortion'),
-      make: (amount) => makeTotalLine(item.name, item.perServing, amount, { recipeId: item.id }), initial: 1,
-    })
-    return [
-      ...customDishes.map((d) => dish(d, true)),
-      ...dishesDB.map((d) => dish(d, false)),
-      ...customIngredients.map((f) => food(f, true)),
-      ...ingredientsDB.map((f) => food(f, false)),
-      ...recipesDB.map(recipe),
-    ]
-  }, [customDishes, customIngredients, t, n])
+  const entries = useMemo(() => buildCatalog({ customDishes, customIngredients }), [customDishes, customIngredients])
+  const detailOf = ({ type, item }) => {
+    if (type === 'recipes') return t('recipePortion')
+    if (type === 'foods') return null
+    return item.hint ?? (item.noWeight ? t('myPortion') : `${t('myPortion')}, ${n(item.portion)} g`)
+  }
 
   const byKey = useMemo(() => new Map(entries.map((e) => [e.key, e])), [entries])
   // L'ordre des habitudes est figé à l'ouverture : la liste ne bouge pas sous le doigt.
@@ -180,7 +162,7 @@ const AddSheet = ({ date, moment, onClose }) => {
               <button type="button" onClick={() => pick(entry)} className="flex min-w-0 flex-1 items-center justify-between gap-3 py-2.5 text-left">
                 <span className="min-w-0">
                   <span className="block font-semibold leading-snug">{entry.name}</span>
-                  <span className="note">{line.amount === 1 && entry.detail ? entry.detail : quantity(line)}</span>
+                  <span className="note">{(line.amount === 1 && detailOf(entry)) || quantity(line)}</span>
                 </span>
                 <span className="num shrink-0 text-sm">{n(line.calcCalories)}</span>
               </button>

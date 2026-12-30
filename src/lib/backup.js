@@ -3,7 +3,7 @@ import { DEFAULT_GOALS } from './nutrition'
 const isList = Array.isArray
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
-const validMeal = (m) => isObject(m) && typeof m.date === 'string' && isObject(m.totals) && isList(m.ingredients)
+const validMeal = (m) => isObject(m) && typeof m.date === 'string' && isObject(m.totals) && Number.isFinite(m.totals.calories) && isList(m.ingredients)
 const validSession = (s) =>
   isObject(s) && typeof s.date === 'string' && isList(s.exercises) && s.exercises.every(validExercise)
 const validExercise = (e) => isObject(e) && typeof e.name === 'string' && isList(e.sets)

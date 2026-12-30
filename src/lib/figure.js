@@ -132,3 +132,34 @@ export const skeleton = (move, t) => {
   const pose = poseAt(move, t)
   return move.view === 'front' ? frontView(pose) : sideView(pose)
 }
+
+// Cadre serré sur le geste entier, au format 4:3, pour que le bonhomme remplisse l'image.
+const boxes = new WeakMap()
+export const fitBox = (move) => {
+  if (boxes.has(move)) return boxes.get(move)
+  const xs = []
+  const ys = [GROUND + 4]
+  const keep = ([x, y], r = 0) => {
+    xs.push(x - r, x + r)
+    ys.push(y - r, y + r)
+  }
+  for (let i = 0; i < 24; i += 1) {
+    const body = skeleton(move, i / 24)
+    keep(body.head, SIZE.head)
+    for (const arm of body.arms) keep(arm.end, { barbell: 11, plates: 21, dumbbell: 6, hammer: 10 }[move.grip] ?? 4)
+    for (const l of [...body.arms, ...body.legs]) keep(l.middle, 4)
+    for (const leg of body.legs) keep(leg.toe, 3)
+  }
+  for (const prop of move.props ?? []) {
+    if (prop.type === 'line') [prop.from, prop.to].forEach((p) => keep(p, 2))
+    if (prop.type === 'bench') prop.x.forEach((x) => keep([x, prop.y], 2))
+    if (prop.type === 'wheel') keep(prop.at, prop.r)
+    if (prop.type === 'rope') keep([100, 0])
+  }
+  const [left, right, top, bottom] = [Math.min(...xs) - 8, Math.max(...xs) + 8, Math.min(...ys) - 8, Math.max(...ys) + 4]
+  const width = Math.max(right - left, ((bottom - top) * 4) / 3, 124)
+  const height = (width * 3) / 4
+  const box = [(left + right - width) / 2, bottom - height, width, height].map((n) => Math.round(n * 10) / 10).join(' ')
+  boxes.set(move, box)
+  return box
+}

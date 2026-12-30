@@ -13,7 +13,16 @@ export const addDays = (offset, from = new Date()) => {
 
 const localeOf = (lang) => (lang === 'en' ? 'en-GB' : 'fr-FR')
 
-export const formatDay = (key, lang, options = { day: 'numeric', month: 'short' }) => {
+export const parseDay = (key) => {
   const [year, month, day] = key.split('-').map(Number)
-  return new Date(year, month - 1, day).toLocaleDateString(localeOf(lang), options)
+  return new Date(year, month - 1, day)
 }
+
+export const formatDay = (key, lang, options = { day: 'numeric', month: 'short' }) =>
+  parseDay(key).toLocaleDateString(localeOf(lang), options)
+
+export const formatNumber = (value, lang, digits = 0) =>
+  value.toLocaleString(localeOf(lang), { maximumFractionDigits: digits })
+
+// 95 secondes : « 1:35 ».
+export const formatClock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`

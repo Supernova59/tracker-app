@@ -1,52 +1,34 @@
+import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { FigureFrame } from '../components/ExerciseFigure'
+import { Link, useNavigate } from 'react-router-dom'
 import ExerciseGuide from '../components/ExerciseGuide'
-import { exercisesDB } from '../data/exercises'
-import { MOVES } from '../data/moves'
-import { matches } from '../lib/text'
-import { GROUPS, lastSetsFor, newExercise } from '../lib/workout'
+import ExerciseList from '../components/ExerciseList'
+import { newExercise } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
 
-const FILTERS = Object.keys(GROUPS).filter((group) => GROUPS[group].length > 0)
-
 const Exercises = () => {
-  const { t, label } = useT()
+  const { t } = useT()
+  const navigate = useNavigate()
   const { sessions, update, notify } = useStore()
-  const [query, setQuery] = useState('')
-  const [group, setGroup] = useState(null)
   const [open, setOpen] = useState(null)
-  const visible = exercisesDB.filter((e) => (!group || GROUPS[group].includes(e.muscle)) && matches(e.name, query))
 
-  const addToSession = async () => {
-    const exercise = newExercise(open.name)
-    const sets = lastSetsFor(sessions, open.name) ?? exercise.sets
+  const addToSession = () => {
+    const exercise = newExercise(open.name, sessions)
     setOpen(null)
-    if (await update((s) => ({ workoutDraft: [...s.workoutDraft, { ...exercise, sets }] }))) notify('exerciseAdded')
+    update((s) => ({ workout: s.workout ? { ...s.workout, exercises: [...s.workout.exercises, exercise] } : { startedAt: Date.now(), name: null, exercises: [exercise] } }))
+    notify('exerciseAdded')
+    navigate('/sport')
   }
 
   return (
     <main className="page">
-      <div className="flex items-center gap-2">
-        <Link to="/sport" aria-label={t('back')} className="btn-icon -ml-2 text-xl">←</Link>
-        <h1 className="page-title">{t('moves')}</h1>
-      </div>
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('search')} aria-label={t('search')} className="input" />
-      <div className="row-scroll">
-        {[null, ...FILTERS].map((g) => (
-          <button key={g ?? 'all'} type="button" onClick={() => setGroup(g)} aria-pressed={g === group} className={`chip ${g === group ? 'chip-on' : 'bg-white dark:bg-slate-900'}`}>{g ? label(g) : t('allGroups')}</button>
-        ))}
-      </div>
-      {visible.length === 0 && <p className="card muted py-6 text-center">{t('noResult')}</p>}
-      <div className="grid grid-cols-2 gap-2">
-        {visible.map((exercise) => (
-          <button key={exercise.id} type="button" onClick={() => setOpen(exercise)} className="card p-3 text-left">
-            <FigureFrame move={MOVES[exercise.id]} t={0.4} label="" />
-            <span className="mt-1 block text-xs font-bold">{exercise.name}</span>
-            <span className="muted">{label(exercise.muscle)}</span>
-          </button>
-        ))}
+      <div className="min-h-screen bg-surface">
+        <div className="page-head">
+          <Link to="/sport" aria-label={t('back')} className="btn-icon -ml-3"><ChevronLeft size={24} /></Link>
+          <h1 className="page-title">{t('moves')}</h1>
+        </div>
+        <div className="px-4 pt-2"><ExerciseList onPick={setOpen} /></div>
       </div>
       {open && <ExerciseGuide exercise={open} onClose={() => setOpen(null)} onAdd={addToSession} />}
     </main>

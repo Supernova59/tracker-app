@@ -4,18 +4,22 @@ import { useStore } from '../store'
 import { useT } from '../useT'
 import { useToday } from '../useToday'
 
-const signed = (n) => `${n > 0 ? '+' : ''}${n}`
-
-const Tile = ({ label, value, detail }) => (
-  <div className="rounded-xl bg-gray-50 p-3 dark:bg-slate-800/50">
-    <p className="muted">{label}</p>
-    <p className="text-lg font-black">{value}</p>
-    <p className="muted">{detail}</p>
+const Stat = ({ label, value, detail }) => (
+  <div>
+    <dt className="note">{label}</dt>
+    <dd className="wide text-xl leading-tight">{value}</dd>
+    <dd className="note">{detail}</dd>
   </div>
 )
 
+const useSigned = () => {
+  const { n } = useT()
+  return (value) => `${value > 0 ? '+' : ''}${n(value, 1)}`
+}
+
 const Adjustment = ({ result }) => {
-  const { t } = useT()
+  const { t, n } = useT()
+  const signed = useSigned()
   const { goals, update, notify } = useStore()
   const apply = async () => {
     if (await update({ goals: result.goals })) notify('goalsSaved')
@@ -23,42 +27,48 @@ const Adjustment = ({ result }) => {
   if (result.status === 'missing') {
     const { mealDays, weighIns, spanDays } = result.missing
     const parts = [mealDays > 0 && t('needMeals', { n: mealDays }), weighIns > 0 && t('needWeighIns', { n: weighIns }), spanDays > 0 && t('needSpan', { n: spanDays })]
-    return <p className="muted">{t('adjustMissing')} {parts.filter(Boolean).join(', ')}.</p>
+    return <p className="note">{t('adjustMissing')} {parts.filter(Boolean).join(', ')}.</p>
   }
-  if (result.status === 'profile') return <p className="muted">{t('adjustProfile')}</p>
-  if (result.status === 'unreliable') return <p className="muted">{t('adjustUnreliable')}</p>
+  if (result.status === 'profile') return <p className="note">{t('adjustProfile')}</p>
+  if (result.status === 'unreliable') return <p className="note">{t('adjustUnreliable')}</p>
   return (
     <>
-      <p className="text-sm">{t('realExpenditure', { kcal: result.expenditure, trend: signed(result.perWeek) })}</p>
+      <p>{t('realExpenditure', { kcal: n(result.expenditure), trend: signed(result.perWeek) })}</p>
       {result.status === 'ok' ? (
-        <p className="muted mt-1">{t('adjustOk')}</p>
+        <p className="note mt-1">{t('adjustOk')}</p>
       ) : (
-        <button type="button" onClick={apply} className="btn-accent mt-3 w-full">{t('adjustApply', { from: goals.calories, to: result.goals.calories })}</button>
+        <button type="button" onClick={apply} className="btn-main mt-3 w-full">{t('adjustApply', { from: n(goals.calories), to: n(result.goals.calories) })}</button>
       )}
     </>
   )
 }
 
 const WeekReport = () => {
-  const { t } = useT()
+  const { t, n } = useT()
+  const signed = useSigned()
   const today = useToday()
   const { meals, sessions, weight, profile, goals } = useStore()
-  const week = useMemo(() => weekSummary({ meals, sessions, weight }, new Date(`${today}T12:00:00`)), [meals, sessions, weight, today])
-  const adjustment = useMemo(() => goalAdjustment({ meals, weight, profile, goals }, new Date(`${today}T12:00:00`)), [meals, weight, profile, goals, today])
+  const noon = `${today}T12:00:00`
+  const week = useMemo(() => weekSummary({ meals, sessions, weight }, new Date(noon)), [meals, sessions, weight, noon])
+  const adjustment = useMemo(() => goalAdjustment({ meals, weight, profile, goals }, new Date(noon)), [meals, weight, profile, goals, noon])
 
   return (
-    <section className="card">
-      <h2 className="card-title">{t('week')}</h2>
-      <div className="grid grid-cols-2 gap-2">
-        <Tile label={t('avgCalories')} value={week.calories === null ? '–' : `${week.calories} kcal`} detail={t('goalIs', { value: `${goals.calories} kcal` })} />
-        <Tile label={t('avgProtein')} value={week.protein === null ? '–' : `${week.protein} g`} detail={t('goalIs', { value: `${goals.protein} g` })} />
-        <Tile label={t('workouts')} value={week.sessions} detail={t('previousWeek', { n: week.previousSessions })} />
-        <Tile label={t('weightTrend')} value={week.weightPerWeek === null ? '–' : `${signed(week.weightPerWeek)} kg`} detail={t(week.weightPerWeek === null ? 'needMoreWeight' : 'perWeek')} />
-      </div>
-      <p className="muted mt-2">{t('daysLogged', { n: week.daysLogged })}</p>
-      <h3 className="mb-1 mt-4 text-sm font-bold">{t('realGoal')}</h3>
-      <Adjustment result={adjustment} />
-    </section>
+    <>
+      <section className="band">
+        <h2 className="band-title mb-3">{t('week')}</h2>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+          <Stat label={t('avgCalories')} value={week.calories === null ? '–' : n(week.calories)} detail={t('goalIs', { value: n(goals.calories) })} />
+          <Stat label={t('avgProtein')} value={week.protein === null ? '–' : `${n(week.protein)} g`} detail={t('goalIs', { value: `${n(goals.protein)} g` })} />
+          <Stat label={t('workouts')} value={week.sessions} detail={t('previousWeekCount', { n: week.previousSessions })} />
+          <Stat label={t('weightTrend')} value={week.weightPerWeek === null ? '–' : `${signed(week.weightPerWeek)} kg`} detail={t(week.weightPerWeek === null ? 'needMoreWeight' : 'perWeek')} />
+        </dl>
+        <p className="note mt-3">{t(week.daysLogged === 0 ? 'noDaysLogged' : 'daysLogged', { n: week.daysLogged })}</p>
+      </section>
+      <section className="band">
+        <h2 className="band-title mb-1">{t('realGoal')}</h2>
+        <Adjustment result={adjustment} />
+      </section>
+    </>
   )
 }
 

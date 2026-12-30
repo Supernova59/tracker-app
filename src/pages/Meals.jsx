@@ -1,100 +1,82 @@
-import { useState } from 'react'
-import MacroPill from '../components/MacroPill'
-import MealCard from '../components/MealCard'
-import MealComposer from '../components/MealComposer'
-import { addDays, formatDay, toDateKey } from '../lib/dates'
-import { makeMeal, newId, sumMeals } from '../lib/nutrition'
+import { useMemo, useState } from 'react'
+import AddSheet from '../components/AddSheet'
+import Barbell from '../components/Barbell'
+import MealSlot from '../components/MealSlot'
+import WaterRow from '../components/WaterRow'
+import WeekStrip from '../components/WeekStrip'
+import { addDays, formatDay, parseDay, toDateKey } from '../lib/dates'
+import { findMeal } from '../lib/journal'
+import { MOMENTS, sumMeals } from '../lib/nutrition'
 import { useStore } from '../store'
 import { useT } from '../useT'
 import { useToday } from '../useToday'
 
-const GLASSES = 8
-
 const Meals = () => {
-  const { t, lang } = useT()
-  const { meals, water, goals, update, notify } = useStore()
-  const [offset, setOffset] = useState(0)
-  useToday()
+  const { t, n, lang } = useT()
+  const { meals, goals } = useStore()
+  const today = useToday()
+  // null : le jour courant, même si minuit passe pendant que l'app est ouverte.
+  const [chosen, setChosen] = useState(null)
+  const [adding, setAdding] = useState(null)
+  const date = chosen ?? today
 
-  const date = toDateKey(addDays(offset))
-  const dayLabel =
-    offset === 0 ? t('today') : offset === -1 ? t('yesterday') : formatDay(date, lang, { weekday: 'long', day: 'numeric', month: 'short' })
-  const dayMeals = meals.filter((m) => m.date === date)
-  const totals = sumMeals(dayMeals)
-  const glasses = water[date] || 0
-  const isOver = totals.calories > goals.calories
-  const left = Math.abs(Math.round(goals.calories - totals.calories))
+  const caloriesByDay = useMemo(() => {
+    const days = new Map()
+    for (const meal of meals) days.set(meal.date, (days.get(meal.date) ?? 0) + meal.totals.calories)
+    return days
+  }, [meals])
 
-  const addWater = (n) =>
-    update((s) => ({ water: { ...s.water, [date]: Math.max(0, (s.water[date] || 0) + n) } }))
-
-  const deleteMeal = (meal) => {
-    if (window.confirm(t('confirmDelete', { name: meal.name })))
-      update((s) => ({ meals: s.meals.filter((m) => m.id !== meal.id) }))
-  }
-
-  const repeatMeal = async (meal) => {
-    const lines = meal.ingredients.map((line) => ({ ...line, uniqueId: newId() }))
-    if (await update((s) => ({ meals: [...s.meals, makeMeal(meal.name, toDateKey(), lines)] }))) notify('mealSaved')
-  }
+  const yesterday = toDateKey(addDays(-1, parseDay(today)))
+  const before = toDateKey(addDays(-1, parseDay(date)))
+  const title = date === today ? t('today') : date === yesterday ? t('yesterday') : formatDay(date, lang, { weekday: 'long', day: 'numeric', month: 'long' })
+  const slots = MOMENTS.map((moment) => ({ moment, meal: findMeal(meals, date, moment), previous: findMeal(meals, before, moment) }))
+  const totals = sumMeals(slots.flatMap(({ meal }) => (meal ? [meal] : [])))
+  const calories = Object.fromEntries(slots.map(({ moment, meal }) => [moment, meal?.totals.calories ?? 0]))
+  const left = Math.round(goals.calories - totals.calories)
 
   return (
     <main className="page">
-      <h1 className="sr-only">{t('navMeals')}</h1>
-      <section className="rounded-2xl bg-gradient-to-br from-[#1a1a2e] to-[#16213e] p-5 text-white shadow-lg dark:from-[#23234a] dark:to-[#1b2a52]">
-        <div className="mb-4 flex items-center justify-between rounded-xl bg-white/10">
-          <button type="button" onClick={() => setOffset(offset - 1)} aria-label={t('previousDay')} className="px-4 py-2.5">◀</button>
-          <span className="text-sm font-bold first-letter:uppercase">{dayLabel}</span>
-          <button type="button" onClick={() => setOffset(offset + 1)} disabled={offset >= 0} aria-label={t('nextDay')} className="px-4 py-2.5">▶</button>
+      <div className="bg-surface pb-1">
+        <div className="page-head">
+          <h1 className="page-title flex-1 first-letter:uppercase">{title}</h1>
+          {date !== today && <button type="button" onClick={() => setChosen(null)} className="btn-soft min-h-[2.5rem]">{t('today')}</button>}
         </div>
-        <div className="mb-3 flex items-end justify-between">
-          <div>
-            <p className="text-xs font-semibold text-indigo-300">{t('calories')}</p>
-            <p><span className="text-4xl font-extrabold">{Math.round(totals.calories)}</span> <span className="text-sm text-slate-300">/ {goals.calories}</span></p>
-          </div>
-          <p className={`text-right text-sm font-bold ${isOver ? 'text-rose-300' : 'text-emerald-300'}`}>
-            {left} kcal
-            <span className="block text-xs font-normal text-slate-300">{t(isOver ? 'over' : 'remaining')}</span>
+        <div className="px-4 pb-3 pt-1">
+          <WeekStrip date={date} today={today} goal={goals.calories} caloriesOn={(day) => caloriesByDay.get(day) ?? 0} onSelect={(day) => setChosen(day === today ? null : day)} />
+        </div>
+      </div>
+
+      <section className="band">
+        <div className="flex items-end justify-between gap-3">
+          <p>
+            <span className="wide text-[2.6rem] leading-none">{n(totals.calories)}</span>
+            <span className="ml-1.5 text-muted">{t('ofGoal', { goal: n(goals.calories) })}</span>
           </p>
+          <p className="pb-0.5 text-right text-sm font-semibold">{left >= 0 ? t('left', { n: n(left) }) : t('over', { n: n(-left) })}</p>
         </div>
-        <div className="mb-4 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className={`h-full rounded-full transition-[width] duration-500 ${isOver ? 'bg-rose-400' : 'bg-indigo-400'}`} style={{ width: `${goals.calories > 0 ? Math.min((totals.calories / goals.calories) * 100, 100) : 0}%` }} />
-        </div>
-        <div className="flex gap-2">
-          <MacroPill label={t('protein')} value={totals.protein} goal={goals.protein} bar="bg-emerald-400" tone="bg-emerald-500/15 text-emerald-300" />
-          <MacroPill label={t('carbs')} value={totals.carbs} goal={goals.carbs} bar="bg-amber-400" tone="bg-amber-500/15 text-amber-300" />
-          <MacroPill label={t('fat')} value={totals.fat} goal={goals.fat} bar="bg-rose-400" tone="bg-rose-500/15 text-rose-300" />
-        </div>
+        <div className="mt-3"><Barbell calories={calories} goal={goals.calories} /></div>
+        <dl className="mt-3 grid grid-cols-3 gap-4">
+          {['protein', 'carbs', 'fat'].map((key) => (
+            <div key={key}>
+              <dt className="note">{t(key)}</dt>
+              <dd className="num text-[15px]">{n(totals[key])}<span className="font-normal text-muted"> / {n(goals[key])} g</span></dd>
+              <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
+                <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${goals[key] > 0 ? Math.min(100, (totals[key] / goals[key]) * 100) : 0}%` }} />
+              </div>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <MealComposer date={date} />
+      <div className="rows bg-surface">
+        {slots.map(({ moment, meal, previous }) => (
+          <MealSlot key={moment} moment={moment} meal={meal} previous={previous} date={date} today={today} onAdd={() => setAdding(moment)} />
+        ))}
+      </div>
 
-      <section>
-        <h2 className="card-title px-1">{t('mealsOf', { day: dayLabel.toLowerCase() })}</h2>
-        {dayMeals.length === 0 ? (
-          <p className="card muted py-7 text-center">{t('noMeals')}</p>
-        ) : (
-          <div className="space-y-2">
-            {dayMeals.map((meal) => (
-              <MealCard key={meal.id} meal={meal} onDelete={deleteMeal} onRepeat={offset === 0 ? null : repeatMeal} />
-            ))}
-          </div>
-        )}
-      </section>
+      <WaterRow date={date} />
 
-      <section className="card flex items-center justify-between">
-        <div>
-          <h2 className="text-sm font-bold">{t('hydration')}</h2>
-          <p className="muted">{t('glasses', { n: glasses, l: (glasses * 0.25).toFixed(2) })}</p>
-          <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800">
-            <div className="h-full rounded-full bg-blue-500 transition-[width] duration-500" style={{ width: `${Math.min((glasses / GLASSES) * 100, 100)}%` }} />
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => addWater(-1)} disabled={glasses === 0} aria-label={t('removeGlass')} className="h-11 w-11 rounded-full bg-gray-100 text-lg dark:bg-slate-800">−</button>
-          <button type="button" onClick={() => addWater(1)} aria-label={t('addGlass')} className="h-11 w-11 rounded-full bg-blue-50 text-lg text-blue-600 dark:bg-blue-950 dark:text-blue-300">+</button>
-        </div>
-      </section>
+      {adding && <AddSheet date={date} moment={adding} onClose={() => setAdding(null)} />}
     </main>
   )
 }

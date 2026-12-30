@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dishesDB } from '../src/data/dishes'
 import { ingredientsDB, FOOD_CATEGORIES } from '../src/data/ingredients'
 import { recipesDB } from '../src/data/recipes'
-import { buildShoppingList, computeGoals, makeCustomDish, makeDishLine, makeFoodLine, makeMeal, makeTotalLine, mealMoment } from '../src/lib/nutrition'
+import { buildShoppingList, computeGoals, makeCustomDish, makeDishLine, makeFoodLine, makeTotalLine, mealMoment, setAmount, sumLines, upgradeLine } from '../src/lib/nutrition'
 
 const chicken = ingredientsDB.find((f) => f.name === 'Blanc de poulet (cru)')
 const egg = ingredientsDB.find((f) => f.name === 'Œuf entier')
@@ -16,7 +16,7 @@ describe('lignes de repas', () => {
   it('convertit les unités en grammes', () => {
     const line = makeFoodLine(egg, 2)
     expect(line.grams).toBe(120)
-    expect(line.displayQty).toBe('2 œufs')
+    expect(line).toMatchObject({ kind: 'count', amount: 2 })
   })
   it('ajuste un plat à la taille de la portion', () => {
     const dish = dishesDB.find((d) => d.id === 'lasagnes')
@@ -28,12 +28,20 @@ describe('lignes de repas', () => {
     expect(heavy).toMatchObject({ name: 'Hachis', portion: 450, noWeight: false })
     expect(makeDishLine(heavy).calcCalories).toBeCloseTo(630)
     const light = makeCustomDish({ name: 'Couscous', weight: 0, calories: 700, protein: '', carbs: '', fat: '' })
-    expect(makeDishLine(light, 1.4)).toMatchObject({ displayQty: '× 1.4', grams: undefined })
+    expect(makeDishLine(light, 1.4)).toMatchObject({ amount: 1.4, grams: undefined })
     expect(makeDishLine(light, 1.4).calcCalories).toBeCloseTo(980)
   })
   it('additionne un repas, estimation libre comprise', () => {
-    const meal = makeMeal('Midi', '2026-01-01', [makeFoodLine(chicken, 100), makeTotalLine('Cantine', { calories: 700 })])
-    expect(meal.totals).toEqual({ calories: 810, protein: 23.4, carbs: 0, fat: 1.5 })
+    expect(sumLines([makeFoodLine(chicken, 100), makeTotalLine('Cantine', { calories: 700 })])).toEqual({ calories: 810, protein: 23.4, carbs: 0, fat: 1.5 })
+  })
+  it('modifie une quantité sans refaire la ligne', () => {
+    const line = setAmount(makeFoodLine(egg, 2), 3)
+    expect(line).toMatchObject({ amount: 3, grams: 180 })
+    expect(line.calcCalories).toBeCloseTo(makeFoodLine(egg, 3).calcCalories)
+  })
+  it('met à niveau les lignes des anciennes versions', () => {
+    expect(upgradeLine({ uniqueId: 1.5, name: 'Riz', unit: 'g', grams: 150, calcCalories: 200 })).toMatchObject({ kind: 'grams', amount: 150, uniqueId: '1.5' })
+    expect(upgradeLine({ name: 'Bowl', calcCalories: 500 })).toMatchObject({ kind: 'portion', amount: 1 })
   })
   it('déduit le repas de l’heure', () => {
     expect([8, 12, 16, 20, 1].map(mealMoment)).toEqual(['breakfast', 'lunch', 'snack', 'dinner', 'dinner'])

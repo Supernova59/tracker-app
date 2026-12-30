@@ -1,10 +1,11 @@
+import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { formatClock } from '../lib/dates'
+import { scheduleRestAlert } from '../lib/native'
 import { useStore } from '../store'
 import { useT } from '../useT'
 
-const format = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-
-// Garde l'écran allumé pendant le repos : écran éteint, le téléphone suspend l'app et ne vibre pas.
+// Garde l'écran allumé pendant le repos, tant que l'app est affichée.
 const keepAwake = () => {
   let lock = null
   let released = false
@@ -21,39 +22,44 @@ const keepAwake = () => {
   }
 }
 
-const Countdown = ({ endsAt }) => {
+const Countdown = ({ endsAt, total }) => {
   const { t } = useT()
   const { extendRest, stopRest, notify } = useStore()
-  const remaining = () => Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
-  const [left, setLeft] = useState(remaining)
+  const [left, setLeft] = useState(() => (endsAt - Date.now()) / 1000)
 
   useEffect(() => keepAwake(), [])
   useEffect(() => {
-    const tick = () => {
-      const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
+    scheduleRestAlert(endsAt, t('restOverTitle'), t('restOver'))
+    const timer = setInterval(() => {
+      const seconds = (endsAt - Date.now()) / 1000
       setLeft(seconds)
       if (seconds > 0) return
-      navigator.vibrate?.([300, 150, 300])
       stopRest()
+      // Fini depuis un moment (écran éteint) : la notification a déjà prévenu.
+      if (seconds < -3) return
+      navigator.vibrate?.([300, 150, 300])
       notify('restOver')
-    }
-    const timer = setInterval(tick, 250)
+    }, 250)
     return () => clearInterval(timer)
-  }, [endsAt, stopRest, notify])
+  }, [endsAt, stopRest, notify, t])
 
+  const shown = Math.max(0, Math.ceil(left))
   return (
-    <div role="timer" aria-label={t('rest')} className="fixed inset-x-4 z-40 mx-auto flex max-w-[448px] items-center gap-2 rounded-2xl bg-slate-900 p-2 pl-4 text-white shadow-xl dark:bg-indigo-950" style={{ bottom: 'calc(5.75rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}>
-      <span className="text-sm text-slate-300">{t('rest')}</span>
-      <span className="flex-1 text-2xl font-black tabular-nums">{format(left)}</span>
-      <button type="button" onClick={() => extendRest(15)} className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold">+15 s</button>
-      <button type="button" onClick={stopRest} className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold">{t('skip')}</button>
+    <div role="timer" aria-label={t('rest')} className="fixed inset-x-0 z-40 mx-auto max-w-[520px] overflow-hidden bg-ink text-surface" style={{ bottom: 'calc(4.1rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}>
+      <div aria-hidden="true" className="h-1.5 bg-plate-green" style={{ width: `${Math.max(0, Math.min(1, left / total)) * 100}%`, transition: 'width 250ms linear' }} />
+      <div className="flex items-center gap-2 py-1.5 pl-4 pr-1">
+        <span className="text-sm">{t('rest')}</span>
+        <span className="wide flex-1 text-2xl tabular-nums">{formatClock(shown)}</span>
+        <button type="button" onClick={() => extendRest(15)} className="min-h-[2.75rem] rounded-lg px-3 text-sm font-bold">+15 s</button>
+        <button type="button" onClick={stopRest} aria-label={t('skipRest')} className="flex h-11 w-11 items-center justify-center"><X size={22} /></button>
+      </div>
     </div>
   )
 }
 
 const RestTimer = () => {
   const rest = useStore((s) => s.rest)
-  return rest && <Countdown endsAt={rest.endsAt} />
+  return rest && <Countdown endsAt={rest.endsAt} total={rest.total} />
 }
 
 export default RestTimer

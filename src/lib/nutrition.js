@@ -13,19 +13,21 @@ const calcFor = (food, grams) => ({
   calcFat: (food.fat * grams) / 100,
 })
 
-// Ligne pesée : quantité en grammes/ml, ou en unités pour les aliments « comptables ».
-export const makeFoodLine = (food, quantity) => {
+// Une ligne de repas garde sa quantité sous une forme modifiable :
+//   count  : nombre d'unités (2 œufs)      grams : poids ou volume
+//   portion : taille de portion (0,6 petite, 1 normale...)
+export const makeFoodLine = (food, amount) => {
   const count = food.countInfo
-  const grams = count ? quantity * count.gramsPerUnit : quantity
+  const grams = count ? amount * count.gramsPerUnit : amount
   return {
     uniqueId: newId(),
+    foodId: food.id,
     name: food.name,
+    kind: count ? 'count' : 'grams',
+    amount,
     unit: food.unit,
     countInfo: count,
     grams,
-    displayQty: count
-      ? `${quantity} ${quantity > 1 ? count.plural : count.singular}`
-      : `${quantity} ${food.unit}`,
     ...calcFor(food, grams),
   }
 }
@@ -38,22 +40,59 @@ export const PORTIONS = [
 ]
 
 // Ligne estimée à l'œil : une portion type multipliée par une taille.
-// Un plat personnel sans poids connu (noWeight) compte ses apports pour une portion de 100.
 export const makeDishLine = (dish, factor = 1) => {
   const amount = dish.portion * factor
-  const grams = Math.round(amount)
   return {
     uniqueId: newId(),
     dishId: dish.id,
     name: dish.name,
+    kind: 'portion',
+    amount: factor,
     unit: dish.unit ?? 'g',
     estimated: true,
-    factor,
-    grams: dish.noWeight ? undefined : grams,
-    displayQty: dish.noWeight ? (factor === 1 ? '' : `× ${factor}`) : `≈ ${grams} ${dish.unit ?? 'g'}`,
-    ...calcFor(dish, dish.noWeight ? amount : grams),
+    grams: dish.noWeight ? undefined : amount,
+    ...calcFor(dish, amount),
   }
 }
+
+// Ligne dont on connaît seulement les apports (estimation libre, recette).
+export const makeTotalLine = (name, totals, factor = 1, source = {}) => ({
+  uniqueId: newId(),
+  ...source,
+  name,
+  kind: 'portion',
+  amount: factor,
+  estimated: true,
+  calcCalories: totals.calories * factor,
+  calcProtein: (totals.protein ?? 0) * factor,
+  calcCarbs: (totals.carbs ?? 0) * factor,
+  calcFat: (totals.fat ?? 0) * factor,
+})
+
+// Complète une ligne enregistrée par une ancienne version.
+export const upgradeLine = (line) => {
+  if (line.kind) return line
+  const base = { ...line, uniqueId: String(line.uniqueId ?? newId()) }
+  if (line.countInfo && line.grams) return { ...base, kind: 'count', amount: line.grams / line.countInfo.gramsPerUnit }
+  if (line.grams && !line.factor) return { ...base, kind: 'grams', amount: line.grams }
+  return { ...base, kind: 'portion', amount: line.factor ?? 1 }
+}
+
+// Change la quantité d'une ligne : tout le reste suit en proportion.
+export const setAmount = (line, amount) => {
+  const ratio = amount / line.amount
+  return {
+    ...line,
+    amount,
+    grams: line.grams === undefined ? undefined : line.grams * ratio,
+    calcCalories: line.calcCalories * ratio,
+    calcProtein: line.calcProtein * ratio,
+    calcCarbs: line.calcCarbs * ratio,
+    calcFat: line.calcFat * ratio,
+  }
+}
+
+export const copyLines = (lines) => lines.map((line) => ({ ...line, uniqueId: newId() }))
 
 // Plat personnel : l'utilisateur donne les apports de sa portion, on les ramène à 100 g.
 export const makeCustomDish = ({ id, name, weight, calories, protein, carbs, fat }) => {
@@ -78,18 +117,6 @@ export const portionOf = (dish, weight = dish.portion) => ({
   fat: round1((dish.fat * weight) / 100),
 })
 
-// Ligne dont on connaît seulement les apports (estimation libre, recette).
-export const makeTotalLine = (name, totals) => ({
-  uniqueId: newId(),
-  name,
-  estimated: true,
-  displayQty: '',
-  calcCalories: totals.calories,
-  calcProtein: totals.protein ?? 0,
-  calcCarbs: totals.carbs ?? 0,
-  calcFat: totals.fat ?? 0,
-})
-
 export const sumLines = (lines) =>
   lines.reduce(
     (acc, line) => ({
@@ -107,13 +134,7 @@ export const sumMeals = (meals) =>
     { calories: 0, protein: 0, carbs: 0, fat: 0 },
   )
 
-export const makeMeal = (name, date, lines) => ({
-  id: newId(),
-  date,
-  name,
-  ingredients: lines,
-  totals: sumLines(lines),
-})
+export const MOMENTS = ['breakfast', 'lunch', 'snack', 'dinner']
 
 export const mealMoment = (hour) => {
   if (hour >= 4 && hour < 11) return 'breakfast'
@@ -153,7 +174,7 @@ export const macrosFor = (calories, weight) => {
   return { calories, protein, fat, carbs: Math.round((calories - protein * 4 - fat * 9) / 4) }
 }
 
-// Fusionne les ingrédients des plats choisis. Les lignes sans poids connu sont ignorées.
+// Fusionne les ingrédients des favoris prévus. Les estimations n'ont rien à acheter.
 export const buildShoppingList = (recipes, portions) => {
   const items = new Map()
   for (const recipe of recipes) {
@@ -168,7 +189,7 @@ export const buildShoppingList = (recipes, portions) => {
     }
   }
   return [...items.values()].map(({ countInfo, grams, ...item }) => {
-    if (!countInfo) return { ...item, label: `${round1(grams)} ${item.unit}` }
+    if (!countInfo) return { ...item, label: `${Math.round(grams)} ${item.unit}` }
     const units = Math.ceil(round1(grams / countInfo.gramsPerUnit))
     return { ...item, label: `${units} ${units > 1 ? countInfo.plural : countInfo.singular}` }
   })

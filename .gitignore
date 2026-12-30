@@ -26,3 +26,6 @@ dist-ssr
 # Clés de signature Android
 *.jks
 *.keystore
+
+test-results
+playwright-report

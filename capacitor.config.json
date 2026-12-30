@@ -1,5 +1,12 @@
 {
   "appId": "fr.supernova59.tracker",
   "appName": "Tracker",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_rest",
+      "iconColor": "#1C58C9"
+    }
+  },
+  "backgroundColor": "#E9ECF0"
 }

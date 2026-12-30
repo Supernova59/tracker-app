@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Html5Qrcode, Html5QrcodeSupportedFormats as Formats } from 'html5-qrcode'
 import { useT } from '../useT'
-import Modal from './Modal'
+import Sheet from './Sheet'
 
 const FORMATS = [Formats.EAN_13, Formats.EAN_8, Formats.UPC_A, Formats.UPC_E]
 
@@ -56,14 +56,14 @@ const BarcodeScanner = ({ onScan, onClose }) => {
   }
 
   return (
-    <Modal title={t('scanTitle')} onClose={onClose}>
-      <div ref={container} className="overflow-hidden rounded-xl" />
-      {cameraError && <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{t('cameraError')}</p>}
+    <Sheet title={t('scanTitle')} onClose={onClose}>
+      <div ref={container} className="overflow-hidden rounded-lg bg-black" />
+      {cameraError && <p className="mt-3 text-sm font-semibold">{t('cameraError')}</p>}
       <form onSubmit={submit} className="mt-3 flex gap-2">
         <input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.trim())} placeholder={t('typeBarcode')} aria-label={t('typeBarcode')} className="input" />
-        <button type="submit" disabled={!/^\d{8,14}$/.test(code)} className="btn-primary">{t('ok')}</button>
+        <button type="submit" disabled={!/^\d{8,14}$/.test(code)} className="btn-main">{t('ok')}</button>
       </form>
-    </Modal>
+    </Sheet>
   )
 }
 

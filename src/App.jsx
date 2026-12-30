@@ -1,54 +1,49 @@
+import { ChefHat, Dumbbell, TrendingUp, UserRound, Utensils } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import Meals from './pages/Meals'
-import Sport from './pages/Sport'
-import Recipes from './pages/Recipes'
-import Shopping from './pages/Shopping'
-import Settings from './pages/Settings'
-import Onboarding from './pages/Onboarding'
 import RestTimer from './components/RestTimer'
 import Toast from './components/Toast'
+import { setBarsStyle } from './lib/native'
+import Meals from './pages/Meals'
+import Onboarding from './pages/Onboarding'
+import { useSheets } from './sheets'
 import { useStore } from './store'
 import { useT } from './useT'
 
 // Pages chargées seulement à leur ouverture.
-const Evolution = lazy(() => import('./pages/Evolution'))
+const Sport = lazy(() => import('./pages/Sport'))
 const Exercises = lazy(() => import('./pages/Exercises'))
+const Recipes = lazy(() => import('./pages/Recipes'))
+const Shopping = lazy(() => import('./pages/Shopping'))
+const Evolution = lazy(() => import('./pages/Evolution'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 const TABS = [
-  { to: '/', icon: '🍽️', key: 'navMeals' },
-  { to: '/sport', icon: '💪', key: 'navSport' },
-  { to: '/recipes', icon: '🧑‍🍳', key: 'navRecipes' },
-  { to: '/evolution', icon: '📈', key: 'navEvolution' },
-  { to: '/settings', icon: '⚙️', key: 'navProfile' },
+  { to: '/', Icon: Utensils, key: 'navMeals', also: [] },
+  { to: '/sport', Icon: Dumbbell, key: 'navSport', also: ['/exercises'] },
+  { to: '/recipes', Icon: ChefHat, key: 'navRecipes', also: ['/shopping'] },
+  { to: '/evolution', Icon: TrendingUp, key: 'navEvolution', also: [] },
+  { to: '/settings', Icon: UserRound, key: 'navProfile', also: ['/profile'] },
 ]
 
 const BottomNav = () => {
   const { t } = useT()
+  const { pathname } = useLocation()
+  const training = useStore((s) => Boolean(s.workout))
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 flex rounded-t-3xl border-t border-gray-100 bg-white/90 px-1 pt-2 shadow-2xl backdrop-blur-lg dark:border-slate-800 dark:bg-slate-900/90"
-      style={{ paddingBottom: 'calc(0.75rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}
-    >
-      {TABS.map(({ to, icon, key }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end
-          className={({ isActive }) =>
-            `flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-bold ${
-              isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-slate-400'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <span aria-hidden="true" className={`text-xl ${isActive ? '' : 'opacity-60 grayscale'}`}>{icon}</span>
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface" style={{ paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))' }}>
+      <div className="mx-auto flex h-[4.1rem] max-w-[520px]">
+        {TABS.map(({ to, Icon, key, also }) => {
+          const on = pathname === to || also.includes(pathname)
+          return (
+            <NavLink key={to} to={to} end aria-current={on ? 'page' : undefined} className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs ${on ? 'font-bold text-ink' : 'text-muted'}`}>
+              <Icon size={23} strokeWidth={on ? 2.6 : 1.9} aria-hidden="true" />
               {t(key)}
-            </>
-          )}
-        </NavLink>
-      ))}
+              {key === 'navSport' && training && <span className="absolute right-[28%] top-2 h-2.5 w-2.5 rounded-full bg-plate-red"><span className="sr-only">{t('inProgress')}</span></span>}
+            </NavLink>
+          )
+        })}
+      </div>
     </nav>
   )
 }
@@ -62,50 +57,68 @@ const ScrollToTop = () => {
   return null
 }
 
-const Message = ({ children }) => (
-  <p className="flex min-h-screen items-center justify-center p-8 text-center text-sm text-gray-500">{children}</p>
-)
+const Message = ({ children }) => <p className="flex min-h-screen items-center justify-center p-8 text-center text-muted">{children}</p>
+
+// Applique le thème, en suivant le téléphone en mode automatique.
+const useTheme = () => {
+  const theme = useStore((s) => s.theme)
+  useEffect(() => {
+    const system = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'auto' && system.matches)
+      document.documentElement.classList.toggle('dark', dark)
+      setBarsStyle(dark)
+    }
+    apply()
+    system.addEventListener('change', apply)
+    return () => system.removeEventListener('change', apply)
+  }, [theme])
+}
 
 const App = () => {
   const { t, lang } = useT()
   const status = useStore((s) => s.status)
   const onboarded = useStore((s) => s.onboarded)
-  const dark = useStore((s) => s.dark)
+  const covered = useSheets((s) => s.open.length > 0)
+  useTheme()
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark)
-  }, [dark])
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
+  useEffect(() => {
+    document.body.style.overflow = covered ? 'hidden' : ''
+  }, [covered])
 
-  if (status === 'loading') return <Message>{t('loading')}</Message>
+  if (status === 'loading') return null
   if (status === 'error') return <Message>{t('loadError')}</Message>
 
   return (
     <BrowserRouter>
       <ScrollToTop />
-      {onboarded ? (
-        <>
-          <Suspense fallback={<Message>{t('loading')}</Message>}>
-            <Routes>
-              <Route path="/" element={<Meals />} />
-              <Route path="/sport" element={<Sport />} />
-              <Route path="/exercises" element={<Exercises />} />
-              <Route path="/recipes" element={<Recipes />} />
-              <Route path="/shopping" element={<Shopping />} />
-              <Route path="/evolution" element={<Evolution />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/profile" element={<Onboarding />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-          <RestTimer />
-          <BottomNav />
-        </>
-      ) : (
-        <Onboarding />
-      )}
+      {/* inert : rien ne réagit derrière une fenêtre ouverte. */}
+      <div inert={covered}>
+        {onboarded ? (
+          <>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route path="/" element={<Meals />} />
+                <Route path="/sport" element={<Sport />} />
+                <Route path="/exercises" element={<Exercises />} />
+                <Route path="/recipes" element={<Recipes />} />
+                <Route path="/shopping" element={<Shopping />} />
+                <Route path="/evolution" element={<Evolution />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/profile" element={<Onboarding />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+            <RestTimer />
+            <BottomNav />
+          </>
+        ) : (
+          <Onboarding />
+        )}
+      </div>
       <Toast />
     </BrowserRouter>
   )

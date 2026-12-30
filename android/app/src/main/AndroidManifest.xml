@@ -40,4 +40,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Fin du repos à la seconde près, même écran éteint : l'app sert de minuteur. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- La caméra est facultative : on peut taper le code-barres. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

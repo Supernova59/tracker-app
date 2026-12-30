@@ -73,3 +73,10 @@ export const goalAdjustment = ({ meals, weight, profile, goals }, today = new Da
   if (Math.abs(calories - goals.calories) < 100) return { status: 'ok', ...result }
   return { status: 'change', ...result, goals: macrosFor(calories, latest) }
 }
+
+// Moyenne des pesées de la semaine écoulée, à chaque date : efface les à-coups d'un jour à l'autre.
+export const smoothWeight = (history) =>
+  history.map((entry) => {
+    const near = history.filter((w) => w.date <= entry.date && dayNumber(entry.date) - dayNumber(w.date) < 7)
+    return { date: entry.date, value: average(near.map((w) => w.weight)) }
+  })

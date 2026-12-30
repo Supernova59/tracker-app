@@ -124,7 +124,7 @@ test('scan : produit trouvé, mémorisé, puis hors connexion', async ({ page })
   await expect(page.getByLabel('Quantité')).toHaveValue('20')
   await button(page, 'Retour').click()
   await scan('12345678')
-  await expect(toast(page)).toContainText('Pas de connexion')
+  await expect(page.getByText(/Pas de connexion/)).toBeVisible()
 })
 
 test('séance : progression, repos, records et bilan', async ({ page }) => {

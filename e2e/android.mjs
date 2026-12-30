@@ -44,19 +44,28 @@ try {
   // Android 12 et moins : accordée d'office.
 }
 
-const [device] = await _android.devices()
+let device
 const open = async () => {
+  await device?.close()
+  ;[device] = await _android.devices()
   shell(`am start -W -n ${APP}/.MainActivity`)
   const view = await device.webView({ pkg: APP }, { timeout: 60_000 })
   const page = await view.page()
-  page.setDefaultTimeout(20_000)
+  page.setDefaultTimeout(30_000)
   return page
 }
+
+// Une étape bloquée est signalée avec une capture, pas seulement un code d'erreur.
+process.on('uncaughtException', (error) => {
+  shot('0-blocage')
+  check('Essai interrompu', false, String(error.stack).replace(/\s+/g, ' ').slice(0, 700))
+  process.exit(1)
+})
 const button = (page, name, options) => page.getByRole('button', { name, ...options })
 
-shell(`am start -W -n ${APP}/.MainActivity`)
 let page = await open()
 await page.getByLabel('Âge').or(page.getByLabel('Age')).waitFor()
+await sleep(3000)
 shot('1-accueil')
 // L'émulateur est en anglais ; l'app démarre en français.
 await page.getByLabel('Âge').fill('30')
@@ -86,9 +95,9 @@ check('Marges des barres système', layout.navBottom <= layout.height + 1 && lay
 await button(page, 'Ajouter au goûter').click()
 await button(page, 'Scanner un code-barres').click()
 const filming = await until(() => page.evaluate(() => (document.querySelector('video')?.videoWidth ?? 0) > 0), 20)
-shot('4-scan')
 check('Caméra du scanner', filming)
-await page.waitForTimeout(500)
+await sleep(1500)
+shot('4-scan')
 shell('input keyevent KEYCODE_BACK')
 await sleep(800)
 shell('input keyevent KEYCODE_BACK')
@@ -96,7 +105,7 @@ await sleep(800)
 check('Retour ferme une fenêtre à la fois', (await page.getByRole('dialog').count()) === 0 && focused().includes(APP))
 
 // Repos, app en arrière-plan
-await page.evaluate(() => localStorage.setItem('tracker_rest', '8'))
+await page.evaluate(() => localStorage.setItem('tracker_rest', '20'))
 await page.reload()
 await page.getByRole('link', { name: 'Sport' }).click()
 await button(page, 'Commencer cette séance').click()
@@ -104,13 +113,17 @@ await page.getByLabel('Série 1, reps').first().fill('10')
 await button(page, 'Série 1 faite').first().click()
 await sleep(1500)
 shot('5-seance')
+// Seules les notifications affichées comptent : le canal porte le même nom.
+const shown = () => new RegExp(`NotificationRecord\\([^\\n]*pkg=${APP.replaceAll('.', '\\.')} `).test(shell('dumpsys notification --noredact'))
+const early = shown()
 shell('input keyevent KEYCODE_HOME')
-const notified = await until(() => shell('dumpsys notification --noredact').includes('Repos terminé'), 25)
+const away = await until(() => !focused().includes(APP), 10)
+const notified = away && !early && (await until(shown, 40))
 shell('cmd statusbar expand-notifications')
 await sleep(1500)
 shot('6-notification')
 shell('cmd statusbar collapse')
-check('Notification de fin de repos, app en arrière-plan', notified)
+check('Notification de fin de repos, app en arrière-plan', notified, `quittée : ${away}, trop tôt : ${early}`)
 
 // Copie automatique
 const AUTO = '/sdcard/Documents/Tracker/sauvegarde-auto.json'

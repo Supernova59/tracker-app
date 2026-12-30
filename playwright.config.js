@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// Les dates calculées par les tests suivent le même fuseau que le navigateur.
+process.env.TZ = 'Europe/Paris'
+
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.spec.js',

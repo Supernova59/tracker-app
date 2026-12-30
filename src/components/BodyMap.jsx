@@ -6,7 +6,7 @@ import { useOrbit } from '../three/useOrbit'
 
 // Le corps en 3D, chaque muscle colorié selon son état. Un toucher choisit un muscle.
 const BodyMap = ({ state, selected, onSelect, label, onFail }) => {
-  const canvas = useRef(null)
+  const holder = useRef(null)
   const scene = useRef(null)
   const press = useRef(null)
   const orbit = useOrbit(Math.PI / 2 - 0.35)
@@ -15,7 +15,7 @@ const BodyMap = ({ state, selected, onSelect, label, onFail }) => {
     const palette = readPalette()
     let stage
     try {
-      stage = createStage(canvas.current, palette)
+      stage = createStage(holder.current, palette)
     } catch {
       onFail()
       return
@@ -72,7 +72,7 @@ const BodyMap = ({ state, selected, onSelect, label, onFail }) => {
       aria-valuenow={0}
       className="cursor-grab touch-pan-y select-none rounded-xl active:cursor-grabbing"
     >
-      <canvas ref={canvas} aria-hidden="true" className="block h-[21rem] w-full" />
+      <div ref={holder} className="h-[21rem] w-full" />
     </div>
   )
 }

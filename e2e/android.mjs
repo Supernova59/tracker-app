@@ -9,7 +9,7 @@ const apk = process.argv[2] ?? 'android/app/build/outputs/apk/debug/app-debug.ap
 const shots = 'test-results/android'
 mkdirSync(shots, { recursive: true })
 
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 90_000 })
 const shell = (command) => adb('shell', command)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const until = async (check, seconds = 15) => {
@@ -53,7 +53,8 @@ try {
 
 let device
 const open = async () => {
-  await device?.close()
+  // Peut ne jamais répondre si l'affichage vient de mourir.
+  await Promise.race([device?.close(), sleep(5000)])
   ;[device] = await _android.devices()
   shell(`am start -W -n ${APP}/.MainActivity`)
   const view = await device.webView({ pkg: APP }, { timeout: 60_000 })
@@ -63,11 +64,23 @@ const open = async () => {
 }
 
 // Une étape bloquée est signalée avec une capture, pas seulement un code d'erreur.
-process.on('uncaughtException', (error) => {
-  shot('0-blocage')
-  check('Essai interrompu', false, String(error.stack).replace(/\s+/g, ' ').slice(0, 700))
+const giveUp = (error) => {
+  try {
+    shot('0-blocage')
+  } catch {
+    // Écran illisible : le journal suffira.
+  }
+  check('Essai interrompu', false, String(error.stack).replace(/\s+/g, ' ').slice(0, 500))
+  try {
+    const lines = adb('logcat', '-d', '-b', 'crash,main,system').split('\n').filter((l) => /FATAL|RenderProcess|Process fr\.supernova59|has died|Fatal signal|#0\d pc|Killing .*(supernova59|webview)|Abort message|OutOfMemory|onRenderProcessGone|chromium.*(ERROR|FATAL)/i.test(l))
+    results.push(`JOURNAL ${lines.slice(-40).map((l) => l.slice(6, 240)).join('%0A')}`)
+  } catch {
+    results.push('JOURNAL illisible')
+  }
   finish()
-})
+}
+process.on('uncaughtException', giveUp)
+setTimeout(() => giveUp(new Error(`Trop long, bloqué après : ${results.at(-1)}`)), 7 * 60_000)
 const button = (page, name, options) => page.getByRole('button', { name, ...options })
 
 let page = await open()
@@ -78,6 +91,9 @@ shot('1-accueil')
 await page.getByLabel('Âge').fill('30')
 await page.getByLabel('Poids (kg)').fill('70')
 await page.getByLabel('Taille (cm)').fill('178')
+// Range le clavier, qui peut cacher le bouton sur un émulateur lent.
+await page.evaluate(() => document.activeElement.blur())
+await sleep(700)
 await button(page, 'Commencer').click()
 await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
 check('Premier lancement', true)
@@ -86,8 +102,11 @@ await button(page, 'Ajouter au déjeuner').click()
 await button(page, 'Ajouter Lasagnes bolognaise', { exact: true }).click()
 await sleep(400)
 shot('2-ajout')
+const closed = () => until(async () => (await page.getByRole('dialog').count()) === 0, 4)
 shell('input keyevent KEYCODE_BACK')
-check('Retour ferme la fenêtre ouverte', await until(async () => (await page.getByRole('dialog').count()) === 0, 5) && focused().includes(APP))
+// Le clavier du premier écran peut avaler le premier appui.
+if (!(await closed())) shell('input keyevent KEYCODE_BACK')
+check('Retour ferme la fenêtre ouverte', (await closed()) && focused().includes(APP))
 await sleep(400)
 shot('3-journal')
 const layout = await page.evaluate(() => {
@@ -181,6 +200,28 @@ check('Corps en 3D, muscle travaillé signalé', await body.isVisible() && /En r
   const gl = document.createElement('canvas').getContext('webgl2')
   return gl ? gl.getParameter(gl.VERSION) : 'sans WebGL'
 }))
+
+// La 3D ouverte et fermée en boucle ne doit ni planter ni s'accumuler.
+await page.getByRole('link', { name: /Tous les exercices/ }).click()
+for (let i = 0; i < 14; i += 1) {
+  await page.getByRole('main').getByRole('listitem').nth(i).getByRole('button').first().click()
+  await page.getByRole('dialog').locator('canvas').waitFor()
+  await sleep(500)
+  shell('input keyevent KEYCODE_BACK')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+}
+check('3D ouverte 14 fois de suite', focused().includes(APP))
+
+// Android tue l'affichage : l'app doit revenir toute seule, sans rien perdre.
+const renderers = () => shell('ps -A -o PID,NAME').split('\n').filter((l) => /webview.*sandboxed_process/.test(l)).map((l) => l.trim().split(/\s+/)[0])
+const killed = renderers()
+shell(`su 0 kill -9 ${killed.join(' ')}`)
+await sleep(6000)
+shot('7-relance')
+check("L'app reste ouverte après la mort de l'affichage", focused().includes(APP), focused().slice(0, 100))
+page = await open()
+await page.getByRole('link', { name: 'Repas' }).click()
+check("Affichage tué par Android : l'app revient avec ses données", killed.length > 0 && focused().includes(APP) && (await page.getByRole('region', { name: 'Déjeuner', exact: true }).textContent()).includes('Lasagnes'), `processus ${killed}`)
 
 // Raccourcis et widget
 const nodes = () => {
@@ -282,6 +323,9 @@ page = await open()
 await page.getByLabel('Âge').fill('30')
 await page.getByLabel('Poids (kg)').fill('70')
 await page.getByLabel('Taille (cm)').fill('178')
+// Range le clavier, qui peut cacher le bouton sur un émulateur lent.
+await page.evaluate(() => document.activeElement.blur())
+await sleep(700)
 await button(page, 'Commencer').click()
 await page.getByRole('heading', { name: "Aujourd'hui" }).waitFor()
 await sleep(500)
@@ -294,5 +338,4 @@ check('Aucun plantage ni blocage', crashes.length === 0, crashes.slice(0, 3).joi
 
 adb('uninstall', APP)
 
-await device.close()
 finish()

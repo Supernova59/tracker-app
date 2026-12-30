@@ -452,3 +452,26 @@ test('mode guidé : séries, repos, chrono de gainage, bilan', async ({ page }) 
   await tab(page, 'Évolution')
   await expect(page.getByText(/Pompes/).first()).toBeVisible()
 })
+
+test('3D : abandonnée après deux plantages, et mémoire rendue à chaque fermeture', async ({ page }) => {
+  test.slow()
+  const warnings = []
+  page.on('console', (m) => /Too many active WebGL/.test(m.text()) && warnings.push(m.text()))
+  await start(page)
+  await page.goto('/exercises')
+  for (let i = 0; i < 18; i += 1) {
+    await button(page, /^Pompes/).first().click()
+    await expect(page.locator('canvas')).toBeVisible()
+    await button(page, 'Fermer').click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  expect(warnings).toEqual([])
+  // Comme si l'affichage était mort deux fois pendant l'ouverture.
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('tracker_3d'))
+    localStorage.setItem('tracker_3d', JSON.stringify({ ...saved, fails: 2 }))
+  })
+  await button(page, /^Pompes/).first().click()
+  await expect(page.getByRole('dialog').getByRole('img', { name: 'Pompes' })).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(0)
+})

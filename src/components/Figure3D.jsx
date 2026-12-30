@@ -29,7 +29,7 @@ const frameOf = (move) => {
 }
 
 const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
-  const canvas = useRef(null)
+  const holder = useRef(null)
   const state = useRef({ t: 0, speed, playing })
   const orbit = useOrbit(move.view === 'front' ? 1.05 : 0.55)
 
@@ -41,7 +41,7 @@ const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
     const palette = readPalette()
     let stage
     try {
-      stage = createStage(canvas.current, palette)
+      stage = createStage(holder.current, palette)
     } catch {
       onFail?.()
       return
@@ -70,7 +70,7 @@ const Figure3D = ({ move, id, speed = 1, playing = true, label, onFail }) => {
 
   return (
     <div {...orbit.handlers} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} className="cursor-grab touch-pan-y select-none rounded-xl active:cursor-grabbing">
-      <canvas ref={canvas} aria-hidden="true" className="block aspect-[5/4] max-h-[34dvh] w-full" />
+      <div ref={holder} className="aspect-[5/4] max-h-[34dvh] w-full" />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import {
   AmbientLight, DirectionalLight, HemisphereLight, Mesh, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Vector2, WebGLRenderer,
 } from 'three'
+import { guard3d } from './guard'
 
 const cssColor = (name) => {
   const [r, g, b] = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim().split(' ').map(Number)
@@ -25,8 +26,20 @@ export const readPalette = () => {
 
 // Scène avec lumière, ombre au sol, caméra qui tourne autour du sujet.
 // Lève une erreur si le téléphone ne sait pas afficher la 3D.
-export const createStage = (canvas, palette) => {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+export const createStage = (container, palette) => {
+  const settled = guard3d()
+  // Une toile neuve à chaque fois : celle d'avant perd son accès à la carte graphique en se fermant.
+  const canvas = document.createElement('canvas')
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.className = 'block h-full w-full'
+  let renderer
+  try {
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+  } catch (error) {
+    settled()
+    throw error
+  }
+  container.append(canvas)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFSoftShadowMap
@@ -116,9 +129,13 @@ export const createStage = (canvas, palette) => {
   }
 
   const dispose = () => {
+    settled()
     floor.geometry.dispose()
     floorMaterial.dispose()
     renderer.dispose()
+    // Sans ça, chaque 3D fermée garde sa mémoire graphique jusqu'au prochain grand ménage du navigateur.
+    renderer.forceContextLoss()
+    canvas.remove()
   }
   return { scene, view, run, pick, dispose }
 }

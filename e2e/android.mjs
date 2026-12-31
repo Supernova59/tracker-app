@@ -84,6 +84,9 @@ setTimeout(() => giveUp(new Error(`Trop long, bloqué après : ${results.at(-1)}
 const button = (page, name, options) => page.getByRole('button', { name, ...options })
 
 let page = await open()
+// Au premier démarrage, Android peut recréer l'écran : on attend que ça se calme, puis on se rebranche.
+await sleep(8000)
+page = await open()
 await page.getByLabel('Âge').or(page.getByLabel('Age')).waitFor()
 await sleep(3000)
 shot('1-accueil')

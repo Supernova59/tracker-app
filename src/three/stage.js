@@ -101,6 +101,12 @@ export const createStage = (container, palette, { still = false } = {}) => {
     renderer.render(scene, camera)
   }
 
+  // Changer la taille efface la toile : on redessine aussitôt, sinon une image coupée peut s'afficher.
+  const redraw = () => {
+    resize()
+    render()
+  }
+
   // Boucle d'affichage. S'arrête quand la scène sort de l'écran, pour ménager la batterie.
   const run = (step) => {
     let frame = 0
@@ -113,7 +119,7 @@ export const createStage = (container, palette, { still = false } = {}) => {
         render()
         if (tooSlow(now - last)) {
           applyQuality()
-          resize()
+          redraw()
         }
       }
       last = now
@@ -128,7 +134,7 @@ export const createStage = (container, palette, { still = false } = {}) => {
       cancelAnimationFrame(frame)
       frame = 0
     }
-    const size = new ResizeObserver(resize)
+    const size = new ResizeObserver(redraw)
     size.observe(canvas)
     const visible = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : pause()))
     visible.observe(canvas)

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1C58C9</color>
+    <color name="colorPrimaryDark">#1C58C9</color>
+    <color name="colorAccent">#1C58C9</color>
+    <color name="window">#E9ECF0</color>
+    <bool name="light_bars">true</bool>
+    <!-- Widget : mêmes couleurs que src/index.css. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#20252E</color>
+    <color name="widget_muted">#59616F</color>
+    <color name="widget_track">#D9DEE5</color>
+    <color name="plate_yellow">#F0B400</color>
+    <color name="plate_red">#D0263A</color>
+    <color name="plate_green">#1B9353</color>
+    <color name="plate_blue">#2466DB</color>
+    <color name="plate_text">#FFFFFF</color>
+    <color name="plate_dark_text">#151920</color>
+</resources>

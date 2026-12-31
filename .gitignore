@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Clés de signature Android
+*.jks
+*.p12
+*.keystore
+
+test-results
+playwright-report

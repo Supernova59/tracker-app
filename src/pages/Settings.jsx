@@ -2,6 +2,7 @@ import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ImportButton from '../components/ImportButton'
+import UpdateRow from '../components/UpdateRow'
 import WordsRow from '../components/WordsRow'
 import { buildBackup } from '../lib/backup'
 import { formatDay, toDateKey } from '../lib/dates'
@@ -93,6 +94,7 @@ const Settings = () => {
             <button type="button" onClick={async () => { if (!(await pinWidget().catch(() => false))) notify('widgetHelp') }} className="btn-text -ml-2 text-left"><LayoutGrid size={18} aria-hidden="true" />{t('addWidget')}</button>
           </div>
         )}
+        {isNative && <UpdateRow />}
       </section>
 
       <section className="px-4 pt-2">

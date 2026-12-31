@@ -5,7 +5,7 @@ import { newId } from '../lib/nutrition'
 import { cloneExercises, describeSet, sessionStats } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
-import { LiveFigure } from './ExerciseFigure'
+import MovingFigure from './MovingFigure'
 import Sheet from './Sheet'
 
 const Stat = ({ value, label }) => (
@@ -31,7 +31,7 @@ const WorkoutSummary = ({ session, records, onClose }) => {
 
   return (
     <Sheet title={t('sessionSaved')} onClose={onClose} footer={<button type="button" onClick={onClose} className="btn-main w-full">{t('done')}</button>}>
-      <div className="mx-auto w-44"><LiveFigure move={CELEBRATION} /></div>
+      <MovingFigure move={CELEBRATION} label={t('turnFigure', { name: t('sessionSaved') })} className="h-48" />
       <dl className="mt-2 grid grid-cols-3 gap-3 text-center">
         <Stat value={n(session.minutes)} label={t('minutesLabel', { n: session.minutes })} />
         <Stat value={n(stats.sets)} label={t('setsLabel', { n: stats.sets })} />

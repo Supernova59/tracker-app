@@ -1,8 +1,8 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LiveFigure } from '../components/ExerciseFigure'
 import ImportButton from '../components/ImportButton'
+import MovingFigure from '../components/MovingFigure'
 import { MOVES } from '../data/moves'
 import { toDateKey } from '../lib/dates'
 import { computeGoals, isUnderweight } from '../lib/nutrition'
@@ -52,7 +52,7 @@ const Onboarding = () => {
           </div>
         ) : (
           <>
-            <div className="mx-auto w-52 pt-4"><LiveFigure move={MOVES[WALK]} /></div>
+            <MovingFigure move={MOVES[WALK]} id={WALK} label={t('turnFigure', { name: t('walker') })} className="h-52" />
             <h1 className="page-title mt-3">{t('welcomeTitle')}</h1>
             <p className="mt-1 text-muted">{t('welcomeText')}</p>
           </>

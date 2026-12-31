@@ -1,13 +1,12 @@
 import { Shuffle } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { MOVES } from '../data/moves'
 import { TRAINS } from '../data/muscles'
 import { composeWorkout, GEARS } from '../lib/coach'
 import { describeSets, findExercise, lastSetsFor } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
-import { FigureFrame } from './ExerciseFigure'
 import ExerciseGuide from './ExerciseGuide'
+import MoveImage from './MoveImage'
 import Sheet from './Sheet'
 
 const TIMES = [15, 30, 45, 60]
@@ -67,7 +66,7 @@ const CoachSheet = ({ today, onStart, onClose }) => {
           return (
             <li key={name}>
               <button type="button" onClick={() => setGuide(exercise)} aria-label={t('showMoveOf', { name })} className="flex w-full items-center gap-3 py-2 text-left">
-                <span className="w-20 shrink-0 rounded-lg bg-sunken p-1"><FigureFrame move={MOVES[exercise.id]} t={0.5} /></span>
+                <span className="w-20 shrink-0 rounded-lg bg-sunken p-1"><MoveImage id={exercise.id} /></span>
                 <span className="min-w-0">
                   <span className="block font-semibold leading-snug">{name}</span>
                   <span className="note">{detailOf(exercise)}</span>

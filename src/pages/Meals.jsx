@@ -2,6 +2,7 @@ import { MessageSquareText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import AddSheet from '../components/AddSheet'
 import Barbell from '../components/Barbell'
+import FinishDay from '../components/FinishDay'
 import MealSlot from '../components/MealSlot'
 import PhraseSheet from '../components/PhraseSheet'
 import WaterRow from '../components/WaterRow'
@@ -86,6 +87,7 @@ const Meals = () => {
         ))}
       </div>
 
+      {date === today && <FinishDay totals={totals} today={today} />}
       <WaterRow date={date} />
 
       {telling && <PhraseSheet date={date} today={today} onClose={() => setTelling(false)} />}

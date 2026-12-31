@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist', 'android', 'test-results', 'playwright-report']),
   {
-    files: ['*.config.js', 'e2e/**', 'tests/**'],
+    files: ['*.config.js', 'e2e/**', 'tests/**', 'scripts/**'],
     languageOptions: { globals: globals.node },
   },
   {

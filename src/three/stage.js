@@ -2,6 +2,7 @@ import {
   AmbientLight, DirectionalLight, HemisphereLight, Mesh, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Vector2, WebGLRenderer,
 } from 'three'
 import { guard3d } from './guard'
+import { createMeter, currentQuality } from './quality'
 
 const cssColor = (name) => {
   const [r, g, b] = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim().split(' ').map(Number)
@@ -26,7 +27,8 @@ export const readPalette = () => {
 
 // Scène avec lumière, ombre au sol, caméra qui tourne autour du sujet.
 // Lève une erreur si le téléphone ne sait pas afficher la 3D.
-export const createStage = (container, palette) => {
+// still : pour une image fixe, toujours au plus beau.
+export const createStage = (container, palette, { still = false } = {}) => {
   const settled = guard3d()
   // Une toile neuve à chaque fois : celle d'avant perd son accès à la carte graphique en se fermant.
   const canvas = document.createElement('canvas')
@@ -34,21 +36,18 @@ export const createStage = (container, palette) => {
   canvas.className = 'block h-full w-full'
   let renderer
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: still })
   } catch (error) {
     settled()
     throw error
   }
   container.append(canvas)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFSoftShadowMap
 
   const scene = new Scene()
   scene.add(new AmbientLight(0xffffff, 0.55), new HemisphereLight(0xffffff, 0x7d8798, 1.1))
   const sun = new DirectionalLight(0xffffff, 2.3)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
   sun.shadow.radius = 5
   sun.shadow.bias = -0.0006
   sun.shadow.normalBias = 0.6
@@ -61,6 +60,18 @@ export const createStage = (container, palette) => {
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
   scene.add(floor)
+
+  const applyQuality = () => {
+    const { ratio, shadow } = still ? { ratio: 1, shadow: 1024 } : currentQuality()
+    renderer.setPixelRatio(still ? ratio : Math.min(window.devicePixelRatio, ratio))
+    sun.castShadow = shadow > 0
+    if (!shadow) return
+    sun.shadow.mapSize.set(shadow, shadow)
+    // La carte d'ombre déjà créée garde son ancienne taille : on la refait.
+    sun.shadow.map?.dispose()
+    sun.shadow.map = null
+  }
+  applyQuality()
 
   const camera = new PerspectiveCamera(26, 1, 10, 1200)
   // tall et wide : demi-hauteur du sujet, et rayon autour de son axe vertical.
@@ -94,11 +105,16 @@ export const createStage = (container, palette) => {
   const run = (step) => {
     let frame = 0
     let last = 0
+    const tooSlow = createMeter()
     const tick = (now) => {
       // Derrière une fenêtre ouverte, la scène se fige : inutile d'user la batterie.
       if (!canvas.closest('[inert]')) {
         step(Math.min(0.1, (now - last) / 1000))
         render()
+        if (tooSlow(now - last)) {
+          applyQuality()
+          resize()
+        }
       }
       last = now
       frame = requestAnimationFrame(tick)
@@ -124,6 +140,13 @@ export const createStage = (container, palette) => {
     }
   }
 
+  // Une image de la scène, telle quelle.
+  const snapshot = () => {
+    resize()
+    render()
+    return canvas.toDataURL('image/webp', 0.86)
+  }
+
   const ray = new Raycaster()
   const pick = (clientX, clientY, targets) => {
     const rect = canvas.getBoundingClientRect()
@@ -140,5 +163,5 @@ export const createStage = (container, palette) => {
     renderer.forceContextLoss()
     canvas.remove()
   }
-  return { scene, view, run, pick, dispose }
+  return { scene, view, run, snapshot, pick, dispose }
 }

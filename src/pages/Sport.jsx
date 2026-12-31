@@ -1,11 +1,11 @@
 import { ChevronRight, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActiveWorkout from '../components/ActiveWorkout'
 import BodyBand from '../components/BodyBand'
 import CoachSheet from '../components/CoachSheet'
-import { LiveFigure } from '../components/ExerciseFigure'
 import WorkoutSummary from '../components/WorkoutSummary'
+import MovingFigure from '../components/MovingFigure'
 import { MOVES } from '../data/moves'
 import { addDays, formatDay, parseDay, toDateKey } from '../lib/dates'
 import { findExercise, startExercises, suggestRoutine, templates } from '../lib/workout'
@@ -13,7 +13,6 @@ import { useStore } from '../store'
 import { useT } from '../useT'
 import { useToday } from '../useToday'
 
-const Figure3D = lazy(() => import('../components/Figure3D'))
 const PREVIEW_MS = 5000
 
 // Le bonhomme enchaîne les exercices de la séance proposée.
@@ -22,8 +21,6 @@ const RoutinePreview = ({ exercises }) => {
   const known = exercises.map((e) => findExercise(e.name)).filter(Boolean)
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [index, setIndex] = useState(0)
-  const [flat, setFlat] = useState(false)
-  const fail = useCallback(() => setFlat(true), [])
   useEffect(() => {
     if (known.length < 2 || still) return
     const timer = setInterval(() => setIndex((i) => i + 1), PREVIEW_MS)
@@ -31,14 +28,9 @@ const RoutinePreview = ({ exercises }) => {
   }, [known.length, still])
   if (known.length === 0) return null
   const current = known[index % known.length]
-  const drawing = <div className="mx-auto aspect-[5/4] max-h-[34dvh] max-w-full"><LiveFigure key={current.id} move={MOVES[current.id]} /></div>
   return (
     <figure>
-      {flat ? drawing : (
-        <Suspense fallback={drawing}>
-          <Figure3D move={MOVES[current.id]} id={current.id} playing={!still} label={t('turnFigure', { name: current.name })} onFail={fail} />
-        </Suspense>
-      )}
+      <MovingFigure move={MOVES[current.id]} id={current.id} label={t('turnFigure', { name: current.name })} />
       <figcaption className="note mt-1 text-center">{current.name}</figcaption>
     </figure>
   )

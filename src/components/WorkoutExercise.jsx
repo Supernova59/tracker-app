@@ -1,9 +1,8 @@
 import { Check, Ellipsis, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { MOVES } from '../data/moves'
 import { emptySet, fieldsFor, findExercise } from '../lib/workout'
 import { useT } from '../useT'
-import { FigureFrame } from './ExerciseFigure'
+import MoveImage from './MoveImage'
 import NextTarget from './NextTarget'
 import Sheet from './Sheet'
 
@@ -53,7 +52,7 @@ const WorkoutExercise = ({ exercise, sessions, first, last, onChange, onDone, on
     <section aria-label={exercise.name} data-testid="exercise" className="band">
       <div className="flex items-start gap-3">
         {known && (
-          <button type="button" onClick={() => onGuide(known)} aria-label={t('showMove')} className="w-24 shrink-0 rounded-lg bg-sunken p-1"><FigureFrame move={MOVES[known.id]} t={0.4} /></button>
+          <button type="button" onClick={() => onGuide(known)} aria-label={t('showMove')} className="w-24 shrink-0 rounded-lg bg-sunken p-1"><MoveImage id={known.id} /></button>
         )}
         <div className="min-w-0 flex-1 pt-1">
           <h2 className="band-title mb-1">{exercise.name}</h2>

@@ -41,6 +41,13 @@ const fr = {
   teachTitle: 'C’est quoi, « {word} » ?', teachHelp: "Cherche le plat ou l'aliment le plus proche. L'app s'en souviendra la prochaine fois.", ignoreWord: 'Ignorer ce mot', wordLearned: '« {word} » : appris', wordIgnored: '« {word} » sera ignoré',
   learnedWords: 'Mots appris ({n})', learnedTitle: 'Mots appris', wordSkipped: 'ignoré', wordGone: 'plat supprimé',
 
+  walker: 'Bonhomme qui marche',
+
+  finishDay: 'Pour finir ta journée', finishDayText: 'Encore {protein} g de protéines et {kcal} kcal. Rien à cuisiner :',
+
+  updateSearch: 'Chercher une mise à jour', updateGet: 'Télécharger la version {v}', updateHelp: "Ouvre ensuite le fichier téléchargé. Tes données restent en place.",
+  update_searching: 'Recherche…', update_latest: 'Tu as la dernière version.', update_error: 'Recherche impossible. Vérifie ta connexion.',
+
   // Mode guidé
   guidedMode: 'Mode guidé', exerciseOf: 'Exercice {n} sur {total}', setOf: 'Série {n} sur {total}', exerciseDone: 'Exercice terminé', previousExercise: 'Exercice précédent', nextExercise: 'Exercice suivant',
   lessOf: 'Moins : {name}', moreOf: 'Plus : {name}', setFinished: 'Série faite', continueNext: 'Continuer', nextSet: '{name}, série {n}', upNext: 'Ensuite : {name}', goAgain: "C'est reparti",
@@ -148,7 +155,10 @@ const en = {
   teachTitle: 'What is “{word}”?', teachHelp: 'Search for the closest dish or food. The app will remember it next time.', ignoreWord: 'Ignore this word', wordLearned: '“{word}”: learned', wordIgnored: '“{word}” will be ignored',
   learnedWords: 'Learned words ({n})', learnedTitle: 'Learned words', wordSkipped: 'ignored', wordGone: 'dish deleted',
 
-  guidedMode: 'Guided mode', exerciseOf: 'Exercise {n} of {total}', setOf: 'Set {n} of {total}', exerciseDone: 'Exercise done', previousExercise: 'Previous exercise', nextExercise: 'Next exercise',
+  finishDay: 'To finish your day', finishDayText: '{protein} g of protein and {kcal} kcal to go. No cooking needed:',
+  updateSearch: 'Check for updates', updateGet: 'Download version {v}', updateHelp: 'Then open the downloaded file. Your data stays in place.',
+  update_searching: 'Searching…', update_latest: 'You have the latest version.', update_error: 'Could not check. Check your connection.',
+  walker: 'Walking figure', guidedMode: 'Guided mode', exerciseOf: 'Exercise {n} of {total}', setOf: 'Set {n} of {total}', exerciseDone: 'Exercise done', previousExercise: 'Previous exercise', nextExercise: 'Next exercise',
   lessOf: 'Less: {name}', moreOf: 'More: {name}', setFinished: 'Set done', continueNext: 'Continue', nextSet: '{name}, set {n}', upNext: 'Next: {name}', goAgain: "Let's go",
   startHold: 'Start the timer', stopHold: 'Stop', getReady: 'Get into position', holdGoal: 'Goal: {n} s', goalReached: 'Goal reached, keep going if you can',
   allDone: 'Workout done', allDoneTitle: 'All done, well played', allDoneText: 'Save your workout to see the summary.', finishTitleShort: 'Save the workout',

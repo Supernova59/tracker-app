@@ -475,3 +475,23 @@ test('3D : abandonnée après deux plantages, et mémoire rendue à chaque ferme
   await expect(page.getByRole('dialog').getByRole('img', { name: 'Pompes' })).toBeVisible()
   await expect(page.locator('canvas')).toHaveCount(0)
 })
+
+test('fin de journée : idées de protéines, ajout et annulation', async ({ page }) => {
+  await start(page)
+  const evening = new Date()
+  evening.setHours(18, 30, 0, 0)
+  await page.clock.setSystemTime(evening)
+  await reload(page)
+  // Rien de noté : pas de conseil dans le vide.
+  await expect(page.getByRole('heading', { name: 'Pour finir ta journée' })).toHaveCount(0)
+  await button(page, 'Dis ce que tu as mangé').click()
+  await page.getByRole('textbox', { name: 'Dis ce que tu as mangé' }).fill('à midi une assiette de pâtes')
+  await button(page, 'Ajouter (1)').click()
+  const ideas = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Pour finir ta journée' }) })
+  await expect(ideas.getByRole('listitem')).toHaveCount(3)
+  const name = (await ideas.getByRole('button').first().getAttribute('aria-label')).replace('Ajouter ', '')
+  await ideas.getByRole('button').first().click()
+  await expect(slot(page, 'Dîner')).toContainText(name)
+  await button(page, 'Annuler').click()
+  await expect(slot(page, 'Dîner')).not.toContainText(name)
+})

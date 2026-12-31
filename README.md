@@ -11,7 +11,7 @@ App Android pour noter ses repas, ses séances et son poids. Tout reste sur le t
 - **Écran d'accueil** : widget avec les calories restantes, raccourcis sur l'icône
 - Français et anglais (la phrase se dit en français), thème clair, sombre ou automatique, sauvegarde automatique
 
-Les aliments et la plupart des plats viennent de la table [Ciqual 2025](https://ciqual.anses.fr) (Anses). Les autres plats et les recettes sont des estimations. Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), seule fonction de l'app qui utilise Internet. La dictée passe par le service vocal du téléphone, qui peut s'en servir aussi.
+Les aliments et la plupart des plats viennent de la table [Ciqual 2025](https://ciqual.anses.fr) (Anses). Les autres plats et les recettes sont des estimations. Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), seule fonction qui utilise Internet avec la recherche de mise à jour, lancée à la main. La dictée passe par le service vocal du téléphone, qui peut s'en servir aussi.
 
 ## Développement
 
@@ -23,6 +23,7 @@ npm run dev      # app dans le navigateur
 npm test         # tests unitaires
 npm run e2e      # parcours complets dans un navigateur (npx playwright install chromium, une fois)
 npm run lint
+npm run vignettes # refait les images des exercices (après un changement de geste)
 npm run android  # compile et copie l'app dans le projet Android
 ```
 
@@ -39,24 +40,24 @@ Avec un téléphone branché ou un émulateur, `node e2e/android.mjs` essaie l'A
 
 ## Publier une version
 
-À faire une seule fois, pour créer la clé de signature :
+À faire une seule fois, depuis un ordinateur où `gh` est connecté à GitHub (Linux, macOS ou WSL) :
 
 ```bash
-keytool -genkeypair -v -keystore tracker.jks -alias tracker -keyalg RSA -keysize 4096 -validity 10000
-gh secret set ANDROID_KEYSTORE_BASE64 --body "$(base64 -w0 tracker.jks)"
-gh secret set ANDROID_KEYSTORE_PASSWORD
+bash scripts/cle-signature.sh
 ```
 
-Garde `tracker.jks` et son mot de passe en lieu sûr, hors du dépôt : sans eux, plus aucune mise à jour ne pourra s'installer par-dessus l'app.
+Le script crée la clé de signature dans `~/tracker-cle` et la confie aux secrets GitHub. Copie ce dossier en lieu sûr, hors du dépôt : sans lui, plus aucune mise à jour ne pourra s'installer par-dessus l'app.
 
 Ensuite, pour chaque version :
 
 ```bash
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.2.0
+git push origin v2.2.0
 ```
 
-GitHub Actions compile l'APK signé et le publie dans les releases.
+GitHub Actions compile l'APK signé et le publie dans les releases. Dans l'app, Profil puis « Chercher une mise à jour » le propose.
+
+Un APK de test (artefact des vérifications) a une autre signature : il faut le désinstaller, après un export, avant d'installer la première version publiée.
 
 ## Passer de la V1 à la V2
 

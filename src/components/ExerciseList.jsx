@@ -1,12 +1,11 @@
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { exercisesDB } from '../data/exercises'
-import { MOVES } from '../data/moves'
 import { matches, normalize } from '../lib/text'
 import { GROUPS, performedExercises } from '../lib/workout'
 import { useStore } from '../store'
 import { useT } from '../useT'
-import { FigureFrame } from './ExerciseFigure'
+import MoveImage from './MoveImage'
 
 // Liste filtrable des exercices. onCustom : autorise un nom libre.
 const ExerciseList = ({ onPick, onCustom, action }) => {
@@ -43,7 +42,7 @@ const ExerciseList = ({ onPick, onCustom, action }) => {
         {visible.map((exercise) => (
           <li key={exercise.id} className="flex items-center gap-2">
             <button type="button" onClick={() => onPick(exercise)} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
-              <span className="w-[5.5rem] shrink-0 rounded-lg bg-sunken p-1"><FigureFrame move={MOVES[exercise.id]} t={0.4} /></span>
+              <span className="w-[5.5rem] shrink-0 rounded-lg bg-sunken p-1"><MoveImage id={exercise.id} /></span>
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug">{exercise.name}</span>
                 <span className="note">{label(exercise.muscle)}</span>

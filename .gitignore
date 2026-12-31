@@ -25,6 +25,7 @@ dist-ssr
 
 # Clés de signature Android
 *.jks
+*.p12
 *.keystore
 
 test-results

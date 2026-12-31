@@ -37,6 +37,16 @@ describe('pour finir ta journée', () => {
   })
 })
 
+it('ne propose rien à cuisiner, même parmi ses habitudes, mais accepte ses propres produits', () => {
+  const steak = buildCatalog().find((e) => e.key === 'dish:steak')
+  const bar = { id: 'barre', name: 'Barre protéinée', category: 'Autres', unit: 'g', calories: 350, protein: 33, carbs: 30, fat: 10 }
+  const own = buildCatalog({ customIngredients: [bar] }).find((e) => e.own)
+  const meals = ['2026-12-28', '2026-12-29'].reduce((all, date) => addLines(all, date, 'dinner', [steak.make(1), own.make(60)]), [])
+  const keys = ask({ calories: 1500, protein: 90 }, { meals, customIngredients: [bar] }).map((i) => i.key)
+  expect(keys).toContain('food:barre')
+  expect(keys).not.toContain('dish:steak')
+})
+
 describe('mises à jour', () => {
   const release = (tag, more = {}) => ({ tag_name: tag, draft: false, prerelease: false, assets: [{ name: 'tracker.apk', browser_download_url: `https://x/${tag}` }], ...more })
   it('prend la plus récente, et ignore les versions de la V1', () => {

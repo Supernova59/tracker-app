@@ -37,11 +37,12 @@ export const finishIdeas = ({ goals, totals, meals, customDishes, customIngredie
   const ideas = buildCatalog({ customDishes, customIngredients }).flatMap((entry) => {
     const habit = habits.get(entry.key)
     const amount = habit?.amount ?? READY[entry.key]?.[0]
-    // Ses habitudes comptent aussi, si elles sont vraiment riches en protéines.
-    if (!amount || (!(entry.key in READY) && entry.type === 'recipes')) return []
+    // Hors de la liste, seulement ses produits à lui (scannés le plus souvent), s'ils sont riches en protéines.
+    const listed = entry.key in READY
+    if (!amount || (!listed && !(entry.own && entry.type === 'foods'))) return []
     const line = entry.make(amount)
     const rich = line.calcProtein * 4 >= line.calcCalories * 0.25
-    if (line.calcProtein < 8 || line.calcCalories > calories || (!(entry.key in READY) && !rich)) return []
+    if (line.calcProtein < 8 || line.calcCalories > calories || (!listed && !rich)) return []
     const useful = Math.min(line.calcProtein, protein) / protein
     const lean = (line.calcProtein * 4) / line.calcCalories
     const score = useful + lean * 0.35 + daily(entry.key, today) * 0.4 + (habit ? 0.6 - habit.rank * 0.01 : 0)
